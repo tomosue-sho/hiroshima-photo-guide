@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.urls import reverse
 import re
-
+from django.core.paginator import Paginator
 from .forms import MessageForm
 from .models import (
     About,Area,CarpNews,Collaborator,Gear,Location,Tag,CarpPageSettings,Photo,DiaryPost,
@@ -347,33 +347,40 @@ def travel_area_detail(request, area_id):
             "locations": locations,
         },
     )
+
 def carp_today(request):
 
     news_list = (
         CarpNews.objects
-        .filter(
-            is_published=True
-        )
+        .filter(is_published=True)
         .order_by(
-            "-published_at"
+            "-published_at",
+            "-id",
         )
     )
 
+    # 1ページあたり20記事
+    paginator = Paginator(news_list, 20)
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
 
     page_settings = (
         CarpPageSettings.objects
         .first()
     )
 
-
     return render(
         request,
         "places/carp_today.html",
         {
-            "news_list": news_list,
+            "news_list": page_obj.object_list,
+            "page_obj": page_obj,
             "page_settings": page_settings,
         },
     )
+
 
 def carp_news_detail(
     request,
