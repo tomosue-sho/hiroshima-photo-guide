@@ -1,4 +1,4 @@
-
+import traceback
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
@@ -88,12 +88,17 @@ def collection_delete(request, pk):
                     image.thumbnail.delete(save=False)
 
             # Delete image records, then the collection and its entries.
-            images.delete()
+            image_ids = list(images.values_list("id", flat=True))
+            ImageAsset.objects.filter(id__in=image_ids).delete()
+
             collection.delete()
 
             return redirect("private_archive:collection_list")
 
         except Exception:
+           
+            traceback.print_exc()
+
             return render(
                 request,
                 "private_archive/collection_confirm_delete.html",
