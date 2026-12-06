@@ -1,0 +1,252 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}入力項目管理 | {{ collection.name }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}入力項目管理{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-intro {
+        margin-bottom: 30px;
+    }
+
+    .page-intro p {
+        color: #888;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .collection-name {
+        color: #c5a982;
+    }
+
+    .section-label {
+        color: #c5a982;
+        font-size: 11px;
+        letter-spacing: 2px;
+        margin-bottom: 18px;
+    }
+
+    .new-field-button {
+        display: inline-block;
+        background: #c5a982;
+        color: #111;
+        padding: 11px 20px;
+        border-radius: 3px;
+        font-size: 13px;
+        text-decoration: none;
+        margin-bottom: 30px;
+        transition: 0.2s;
+    }
+
+    .new-field-button:hover {
+        background: #d8bd96;
+    }
+
+    .field-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .field-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 4px;
+        padding: 20px;
+    }
+
+    .field-name {
+        color: #ddd;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .field-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: #888;
+        font-size: 11px;
+    }
+
+    .field-type {
+        color: #c5a982;
+    }
+
+    .field-required {
+        color: #d98b80;
+    }
+
+    .field-actions {
+        display: flex;
+        gap: 15px;
+        flex-shrink: 0;
+    }
+
+    .field-actions a {
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .edit-link {
+        color: #c5a982;
+    }
+
+    .delete-link {
+        color: #d98b80;
+    }
+
+    .empty-state {
+        color: #888;
+        font-size: 13px;
+        padding: 40px 25px;
+        background: #191919;
+        border: 1px solid #303030;
+        text-align: center;
+    }
+
+    .page-navigation {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #303030;
+    }
+
+    .page-navigation a {
+        color: #c5a982;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+        .field-card {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .field-actions {
+            padding-top: 5px;
+        }
+    }
+</style>
+
+
+<!-- ページ説明 -->
+
+<div class="page-intro">
+
+    <p>
+        <span class="collection-name">{{ collection.name }}</span>
+        の入力項目を管理します。
+    </p>
+
+</div>
+
+
+<!-- 新しい入力項目 -->
+
+<a
+    href="{% url 'private_archive:field_create' collection.pk %}"
+    class="new-field-button"
+>
+    ＋ 新しい入力項目
+</a>
+
+
+<!-- 入力項目一覧 -->
+
+<div class="section-label">カスタム入力項目</div>
+
+{% if fields %}
+
+    <div class="field-list">
+
+        {% for field in fields %}
+
+            <div class="field-card">
+
+                <div class="field-information">
+
+                    <div class="field-name">
+                        {{ field.name }}
+                    </div>
+
+                    <div class="field-meta">
+
+                        <span class="field-type">
+                            {{ field.get_field_type_display }}
+                        </span>
+
+                        <span>
+                            キー：{{ field.key }}
+                        </span>
+
+                        {% if field.is_required %}
+                            <span class="field-required">
+                                必須
+                            </span>
+                        {% endif %}
+
+                        {% if not field.is_active %}
+                            <span>
+                                無効
+                            </span>
+                        {% endif %}
+
+                        <span>
+                            表示順：{{ field.sort_order }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="field-actions">
+
+                    <a
+                        href="{% url 'private_archive:field_update' collection.pk field.pk %}"
+                        class="edit-link"
+                    >
+                        編集
+                    </a>
+
+                    <a
+                        href="{% url 'private_archive:field_delete' collection.pk field.pk %}"
+                        class="delete-link"
+                    >
+                        削除
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+        カスタム入力項目はまだ登録されていません。
+    </div>
+
+{% endif %}
+
+
+<!-- 戻る -->
+
+<div class="page-navigation">
+
+    <a href="{% url 'private_archive:collection_detail' collection.pk %}">
+        ← コレクションに戻る
+    </a>
+
+</div>
+
+{% endblock %}

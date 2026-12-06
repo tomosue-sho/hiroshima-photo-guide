@@ -1,0 +1,146 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}{{ page_heading }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .field-form-container {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .field-form-card {
+        background: #17191d;
+        border: 1px solid #30343b;
+        border-radius: 12px;
+        padding: 28px;
+    }
+
+    .field-form-card p {
+        margin-bottom: 22px;
+    }
+
+    .field-form-card label {
+        display: block;
+        color: #d5d8de;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+
+    .field-form-card input,
+    .field-form-card select,
+    .field-form-card textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: #101216;
+        color: #f1f1f1;
+        border: 1px solid #3a3f48;
+        border-radius: 7px;
+        padding: 11px 12px;
+    }
+
+    .field-form-card input[type="checkbox"] {
+        width: auto;
+        margin-right: 8px;
+    }
+
+    .field-form-card input:focus,
+    .field-form-card select:focus,
+    .field-form-card textarea:focus {
+        outline: none;
+        border-color: #8b9bb4;
+    }
+
+    .field-form-card .helptext {
+        display: block;
+        color: #858b96;
+        font-size: 0.8rem;
+        margin-top: 6px;
+    }
+
+    .field-form-card ul.errorlist {
+        color: #ff8585;
+        font-size: 0.85rem;
+        padding-left: 20px;
+    }
+
+    .field-form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .save-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .save-button {
+        background: #d9e0ea;
+        color: #17191d;
+        border: none;
+        font-weight: 600;
+    }
+
+    .save-button:hover {
+        background: #e8edf5;
+    }
+
+    .cancel-button {
+        background: #292d34;
+        color: #d5d8de;
+        border: 1px solid #414650;
+    }
+
+    .cancel-button:hover {
+        background: #363b44;
+    }
+
+    @media (max-width: 600px) {
+        .field-form-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="field-form-container">
+
+    <div class="field-form-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="field-form-actions">
+
+                <button type="submit" class="save-button">
+                    保存する
+                </button>
+
+                <a
+                    href="{% url 'private_archive:field_list' collection.pk %}"
+                    class="cancel-button"
+                >
+                    キャンセル
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

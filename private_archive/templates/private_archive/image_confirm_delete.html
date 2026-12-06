@@ -1,0 +1,142 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}画像の削除 | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}画像の削除{% endblock %}
+
+{% block content %}
+
+<style>
+    .delete-container {
+        max-width: 600px;
+        margin: 40px auto;
+        background: #181818;
+        border: 1px solid #383838;
+        border-radius: 12px;
+        padding: 30px;
+    }
+
+    .delete-container h2 {
+        color: #eee;
+        font-size: 1.4rem;
+        margin-bottom: 16px;
+    }
+
+    .delete-warning {
+        color: #aaa;
+        line-height: 1.8;
+        margin-bottom: 24px;
+    }
+
+    .image-preview {
+        margin-bottom: 24px;
+        padding: 16px;
+        background: #242424;
+        border-radius: 8px;
+    }
+
+    .image-preview img {
+        display: block;
+        max-width: 100%;
+        max-height: 300px;
+        object-fit: contain;
+        margin-bottom: 12px;
+        border-radius: 6px;
+    }
+
+    .image-filename {
+        color: #ccc;
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .delete-button {
+        padding: 11px 20px;
+        border: 1px solid #8b3535;
+        border-radius: 6px;
+        background: #642b2b;
+        color: #fff;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .delete-button:hover {
+        background: #7a3535;
+    }
+
+    .cancel-link {
+        display: inline-block;
+        padding: 11px 20px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        color: #ddd;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .cancel-link:hover {
+        background: #292929;
+    }
+
+    @media (max-width: 600px) {
+        .delete-container {
+            padding: 20px;
+            margin: 20px auto;
+        }
+    }
+</style>
+
+
+<div class="delete-container">
+
+    <h2>この画像を削除しますか？</h2>
+
+    <p class="delete-warning">
+        この操作は取り消せません。
+        画像ファイルもストレージから削除されます。
+    </p>
+
+    <div class="image-preview">
+
+        {% if image.file %}
+    <img
+        src="{% url 'private_archive:image_serve' image.pk %}"
+        alt="画像プレビュー"
+    >
+{% endif %}
+
+        <div class="image-filename">
+            {{ image.original_filename }}
+        </div>
+
+    </div>
+
+    <div class="delete-actions">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <button type="submit" class="delete-button">
+                画像を削除する
+            </button>
+        </form>
+
+        <a
+            href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
+            class="cancel-link"
+        >
+            キャンセル
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

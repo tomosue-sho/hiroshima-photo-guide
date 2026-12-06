@@ -1,0 +1,211 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}{{ page_heading }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .form-container {
+        max-width: 760px;
+        margin: 20px auto;
+    }
+
+    .form-intro {
+        margin-bottom: 25px;
+        color: #999;
+        font-size: 14px;
+    }
+
+    .form-card {
+        padding: 28px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        background: rgba(255,255,255,0.03);
+    }
+
+    .form-field {
+        margin-bottom: 24px;
+    }
+
+    .form-field label {
+        display: block;
+        margin-bottom: 9px;
+        color: #ddd;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .form-field input:not([type="checkbox"]):not([type="radio"]),
+    .form-field textarea,
+    .form-field select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        background: #202020;
+        color: #eee;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .form-field textarea {
+        resize: vertical;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+        outline: none;
+        border-color: #aaa;
+    }
+
+    .form-field input[type="checkbox"],
+    .form-field input[type="radio"] {
+        margin-right: 8px;
+    }
+
+    .form-field ul {
+        padding-left: 20px;
+        list-style: none;
+    }
+
+    .form-field li {
+        margin-bottom: 10px;
+        color: #ccc;
+    }
+
+    .required {
+        color: #c77;
+        font-size: 11px;
+        margin-left: 6px;
+    }
+
+    .field-error {
+        margin-top: 7px;
+        color: #e58b8b;
+        font-size: 13px;
+    }
+
+    .help-text {
+        margin-top: 7px;
+        color: #888;
+        font-size: 12px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+
+    .submit-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 11px 22px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .submit-button {
+        border: none;
+        background: #d6d0c5;
+        color: #171717;
+    }
+
+    .submit-button:hover {
+        background: #e5dfd4;
+    }
+
+    .cancel-button {
+        border: 1px solid #555;
+        color: #ccc;
+    }
+
+    .cancel-button:hover {
+        background: #292929;
+    }
+
+    @media (max-width: 600px) {
+        .form-card {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="form-container">
+
+    <div class="form-intro">
+        コレクション：{{ collection.name }}
+    </div>
+
+    <div class="form-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="required">必須</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-actions">
+
+                <button type="submit" class="submit-button">
+                    保存する
+                </button>
+
+                <a
+                    href="{% url 'private_archive:entry_list' collection.pk %}"
+                    class="cancel-button"
+                >
+                    キャンセル
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

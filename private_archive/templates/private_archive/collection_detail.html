@@ -1,0 +1,288 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}{{ collection.name }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}{{ collection.name }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-intro {
+        margin-bottom: 30px;
+    }
+
+    .collection-description {
+        color: #999;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .collection-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 15px;
+        color: #888;
+        font-size: 11px;
+    }
+
+    .section {
+        margin-top: 45px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .section-label {
+        color: #c5a982;
+        font-size: 11px;
+        letter-spacing: 2px;
+    }
+
+    .section-count {
+        color: #777;
+        font-size: 11px;
+    }
+
+    .entry-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .entry-card {
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 4px;
+        padding: 20px;
+        transition: border-color 0.2s;
+    }
+
+    .entry-card:hover {
+        border-color: #6a5b48;
+    }
+
+    .entry-title {
+        color: #ddd;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .entry-description {
+        color: #888;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .entry-date {
+        color: #666;
+        font-size: 10px;
+        margin-top: 12px;
+    }
+
+    .image-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    .image-card {
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .image-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+
+    .image-caption {
+        padding: 10px;
+        color: #aaa;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .empty-state {
+        padding: 30px 20px;
+        background: #191919;
+        border: 1px solid #303030;
+        color: #777;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .page-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #303030;
+    }
+
+    .page-actions a {
+        color: #c5a982;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .page-actions a:hover {
+        color: #e0c9a8;
+    }
+
+    @media (max-width: 900px) {
+        .image-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .image-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+
+<!-- コレクション情報 -->
+
+<div class="page-intro">
+
+    <div class="collection-description">
+        {{ collection.description|default:"説明はありません。" }}
+    </div>
+
+    <div class="collection-meta">
+        <span>記録 {{ entries.count }} 件</span>
+        <span>画像 {{ images.count }} 枚</span>
+    </div>
+
+</div>
+
+
+<!-- 記録一覧 -->
+
+<div class="section">
+
+    <div class="section-header">
+        <div class="section-label">記録</div>
+        <div class="section-count">{{ entries.count }} 件</div>
+    </div>
+
+    {% if entries %}
+
+    <div class="entry-list">
+
+        {% for entry in entries %}
+
+        <a href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
+           class="entry-card">
+
+            <div class="entry-title">
+                {% if entry.is_favorite %}★ {% endif %}
+                {{ entry.title }}
+            </div>
+
+            {% if entry.description %}
+            <div class="entry-description">
+                {{ entry.description }}
+            </div>
+            {% endif %}
+
+            <div class="entry-date">
+                {{ entry.created_at|date:"Y.m.d" }}
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        このコレクションには、まだ記録がありません。
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- 画像一覧 -->
+
+<div class="section">
+
+    <div class="section-header">
+        <div class="section-label">画像</div>
+        <div class="section-count">{{ images.count }} 枚</div>
+    </div>
+
+    {% if images %}
+
+    <div class="image-grid">
+
+                {% for image in images %}
+
+        <div class="image-card">
+
+            {% if image.file %}
+                <img src="{% url 'private_archive:image_serve' image.pk %}"
+                     alt="{{ image.caption|default:image.original_filename }}"
+                     loading="lazy">
+            {% endif %}
+
+            <div class="image-caption">
+                {{ image.caption|default:image.original_filename|default:"名称未設定の画像" }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        このコレクションには、まだ画像がありません。
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ナビゲーション -->
+
+<div class="page-actions">
+
+    <a href="{% url 'private_archive:collection_list' %}">
+        ← コレクション一覧
+    </a>
+
+    <a href="{% url 'private_archive:collection_update' collection.pk %}">
+        コレクションを編集 →
+    </a>
+
+    <a href="{% url 'private_archive:field_list' collection.pk %}">
+        項目を管理 →
+    </a>
+
+    <a href="{% url 'private_archive:entry_list' collection.pk %}">
+        記録を管理 →
+    </a>
+
+</div>
+
+{% endblock %}

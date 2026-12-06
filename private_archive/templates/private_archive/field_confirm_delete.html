@@ -1,0 +1,136 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}入力項目の削除 | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}入力項目の削除{% endblock %}
+
+{% block content %}
+
+<style>
+    .delete-container {
+        max-width: 640px;
+        margin: 30px auto;
+    }
+
+    .delete-card {
+        padding: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .delete-card h2 {
+        color: #eee;
+        font-size: 20px;
+        font-weight: 400;
+        margin-bottom: 20px;
+    }
+
+    .delete-warning {
+        margin-bottom: 25px;
+        padding: 16px;
+        border-left: 3px solid #c87575;
+        background: rgba(200, 117, 117, 0.08);
+        color: #d8aaaa;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .field-name {
+        margin: 20px 0;
+        font-size: 22px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .field-key {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .delete-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .delete-button {
+        border: none;
+        background: #873f3f;
+        color: #fff;
+    }
+
+    .delete-button:hover {
+        background: #a34d4d;
+    }
+
+    .cancel-button {
+        border: 1px solid #555;
+        color: #ccc;
+    }
+
+    .cancel-button:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+</style>
+
+<div class="delete-container">
+
+    <div class="delete-card">
+
+        <h2>この入力項目を削除しますか？</h2>
+
+        <div class="delete-warning">
+            この入力項目を削除しようとしています。
+            この操作は取り消せません。
+        </div>
+
+        <div class="field-name">
+            {{ field.name }}
+        </div>
+
+        <div class="field-key">
+            項目キー：{{ field.key }}
+        </div>
+
+        <p style="margin-top: 20px; color: #aaa; font-size: 14px; line-height: 1.7;">
+            入力項目の定義が削除されます。
+            既存の記録に保存されているデータ自体は、この操作では削除されません。
+        </p>
+
+        <div class="delete-actions">
+
+            <form method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="delete-button">
+                    削除する
+                </button>
+            </form>
+
+            <a
+                href="{% url 'private_archive:field_list' collection.pk %}"
+                class="cancel-button"
+            >
+                キャンセル
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,206 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}記録一覧 | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}記録一覧{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-intro {
+        margin-bottom: 25px;
+    }
+
+    .page-intro p {
+        color: #999;
+        font-size: 14px;
+    }
+
+    .page-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 10px 18px;
+        border: 1px solid #555;
+        border-radius: 6px;
+        color: #ddd;
+        text-decoration: none;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .action-button:hover {
+        background: #292929;
+    }
+
+    .action-button.primary {
+        background: #d6d0c5;
+        border-color: #d6d0c5;
+        color: #171717;
+    }
+
+    .action-button.primary:hover {
+        background: #e5dfd4;
+    }
+
+    .entry-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .entry-card {
+        padding: 20px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        background: rgba(255,255,255,0.03);
+        transition: 0.2s;
+    }
+
+    .entry-card:hover {
+        border-color: #777;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .entry-card h3 {
+        margin: 0 0 10px;
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
+
+    .entry-card h3 a {
+        color: #eee;
+        text-decoration: none;
+    }
+
+    .entry-card h3 a:hover {
+        color: #d6d0c5;
+    }
+
+    .entry-description {
+        color: #999;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 18px;
+    }
+
+    .entry-meta {
+        color: #777;
+        font-size: 12px;
+    }
+
+    .favorite {
+        color: #d6b56d;
+        margin-left: 6px;
+    }
+
+    .empty-state {
+        padding: 45px 20px;
+        border: 1px dashed #444;
+        border-radius: 10px;
+        text-align: center;
+        color: #999;
+    }
+
+    .empty-state h3 {
+        color: #ddd;
+        font-size: 16px;
+        font-weight: 400;
+    }
+</style>
+
+
+<!-- ページ説明 -->
+
+<div class="page-intro">
+
+    <p>
+        {{ collection.name }} に登録されている記録の一覧です。
+    </p>
+
+</div>
+
+
+<!-- 操作ボタン -->
+
+<div class="page-actions">
+
+    <a
+        href="{% url 'private_archive:collection_detail' collection.pk %}"
+        class="action-button"
+    >
+        ← コレクションに戻る
+    </a>
+
+    <a
+        href="{% url 'private_archive:entry_create' collection.pk %}"
+        class="action-button primary"
+    >
+        ＋ 新しい記録
+    </a>
+
+</div>
+
+
+<!-- 記録一覧 -->
+
+{% if entries %}
+
+    <div class="entry-list">
+
+        {% for entry in entries %}
+
+            <div class="entry-card">
+
+                <h3>
+
+                    <a href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}">
+                        {{ entry.title }}
+                    </a>
+
+                    {% if entry.is_favorite %}
+                        <span class="favorite" title="お気に入り">★</span>
+                    {% endif %}
+
+                </h3>
+
+                {% if entry.description %}
+
+                    <div class="entry-description">
+                        {{ entry.description|truncatechars:120 }}
+                    </div>
+
+                {% endif %}
+
+                <div class="entry-meta">
+                    更新日時：
+                    {{ entry.updated_at|date:"Y年m月d日 H:i" }}
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+
+        <h3>記録はまだありません</h3>
+
+        <p>
+            このコレクションには、まだ記録が登録されていません。
+        </p>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

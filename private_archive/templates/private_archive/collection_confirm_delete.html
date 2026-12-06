@@ -1,0 +1,120 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}コレクション削除 | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}コレクション削除{% endblock %}
+
+{% block content %}
+
+<style>
+    .delete-container {
+        max-width: 600px;
+    }
+
+    .delete-card {
+        background: #191919;
+        border: 1px solid #49332f;
+        border-radius: 4px;
+        padding: 30px;
+    }
+
+    .delete-warning {
+        color: #d98b80;
+        font-size: 11px;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+    }
+
+    .delete-name {
+        font-size: 21px;
+        margin-bottom: 15px;
+    }
+
+    .delete-description {
+        color: #888;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .delete-error {
+        background: #30201e;
+        border: 1px solid #75463e;
+        color: #e0a097;
+        padding: 15px;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .delete-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 3px;
+        font-size: 12px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .delete-button {
+        background: #713b35;
+        color: #fff;
+        border: 1px solid #713b35;
+    }
+
+    .cancel-button {
+        background: transparent;
+        color: #aaa;
+        border: 1px solid #383838;
+    }
+</style>
+
+<div class="delete-container">
+
+    <div class="delete-card">
+
+        <div class="delete-warning">削除の確認</div>
+
+        <div class="delete-name">
+            {{ collection.name }}
+        </div>
+
+        <div class="delete-description">
+            このコレクションを削除してもよろしいですか？
+            <br>
+            この操作は取り消せません。
+        </div>
+
+        {% if error %}
+            <div class="delete-error">
+                {{ error }}
+            </div>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="delete-actions">
+                    <button type="submit" class="delete-button">
+                        削除する
+                    </button>
+
+                    <a href="{% url 'private_archive:collection_list' %}"
+                       class="cancel-button">
+                        キャンセル
+                    </a>
+                </div>
+            </form>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models.deletion import ProtectedError
+
+from ..models import Collection
+from ..forms import CollectionForm
+
+
+@login_required
+def collection_list(request):
+    collections = Collection.objects.filter(
+        is_active=True
+    ).prefetch_related("entries", "images")
+
+    return render(
+        request,
+        "private_archive/collection_list.html",
+        {
+            "collections": collections,
+        },
+    )
+
+
+@login_required
+def collection_create(request):
+    if request.method == "POST":
+        form = CollectionForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("private_archive:collection_list")
+
+    else:
+        form = CollectionForm()
+
+    return render(
+        request,
+        "private_archive/collection_form.html",
+        {
+            "form": form,
+            "page_heading": "New Collection",
+        },
+    )
+
+
+@login_required
+def collection_update(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+
+    if request.method == "POST":
+        form = CollectionForm(request.POST, instance=collection)
+
+        if form.is_valid():
+            form.save()
+            return redirect("private_archive:collection_list")
+
+    else:
+        form = CollectionForm(instance=collection)
+
+    return render(
+        request,
+        "private_archive/collection_form.html",
+        {
+            "form": form,
+            "page_heading": "Edit Collection",
+        },
+    )
+
+@login_required
+def collection_delete(request, pk):
+    collection = get_object_or_404(Collection, pk=pk)
+
+    if request.method == "POST":
+        try:
+            collection.delete()
+            return redirect("private_archive:collection_list")
+
+        except ProtectedError:
+            return render(
+                request,
+                "private_archive/collection_confirm_delete.html",
+                {
+                    "collection": collection,
+                    "error": "This collection contains entries and cannot be deleted.",
+                },
+            )
+
+    return render(
+        request,
+        "private_archive/collection_confirm_delete.html",
+        {
+            "collection": collection,
+        },
+    )
+
+
+@login_required
+def collection_detail(request, pk):
+    collection = get_object_or_404(
+        Collection.objects.prefetch_related("entries", "images"),
+        pk=pk,
+        is_active=True,
+    )
+
+    return render(
+        request,
+        "private_archive/collection_detail.html",
+        {
+            "collection": collection,
+            "entries": collection.entries.all(),
+            "images": collection.images.all(),
+        },
+    )

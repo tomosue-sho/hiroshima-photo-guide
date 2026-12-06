@@ -1,0 +1,172 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}画像のアップロード | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}画像のアップロード{% endblock %}
+
+{% block content %}
+
+<style>
+    .upload-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .upload-header {
+        margin-bottom: 28px;
+    }
+
+    .upload-category {
+        color: #888;
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+    }
+
+    .upload-title {
+        color: #eee;
+        font-size: 1.6rem;
+        margin-bottom: 12px;
+    }
+
+    .upload-panel {
+        background: #181818;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 28px;
+    }
+
+    .upload-label {
+        display: block;
+        color: #ccc;
+        margin-bottom: 14px;
+    }
+
+    .upload-input {
+        display: block;
+        width: 100%;
+        padding: 18px;
+        background: #222;
+        border: 1px dashed #555;
+        border-radius: 8px;
+        color: #ddd;
+        margin-bottom: 16px;
+    }
+
+    .upload-note {
+        color: #888;
+        font-size: 0.8rem;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .upload-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .upload-button {
+        padding: 11px 22px;
+        background: #ddd;
+        color: #111;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .upload-button:hover {
+        background: #fff;
+    }
+
+    .cancel-link {
+        padding: 11px 22px;
+        color: #ccc;
+        border: 1px solid #444;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .cancel-link:hover {
+        background: #292929;
+    }
+
+    .errorlist {
+        color: #e88;
+        margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+        .upload-panel {
+            padding: 20px;
+        }
+
+        .upload-title {
+            font-size: 1.35rem;
+        }
+    }
+</style>
+
+
+<div class="upload-container">
+
+    <div class="upload-header">
+
+        <div class="upload-category">
+            {{ collection.name }}
+        </div>
+
+        <h1 class="upload-title">
+            {{ entry.title }}
+        </h1>
+
+    </div>
+
+
+    <div class="upload-panel">
+
+        <form method="post" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <label
+                class="upload-label"
+                for="{{ form.images.id_for_label }}"
+            >
+                アップロードする画像を選択
+            </label>
+
+            {{ form.images }}
+
+            {{ form.images.errors }}
+
+            <p class="upload-note">
+                複数の画像をまとめて選択できます。<br>
+                対応形式：JPEG・PNG・WEBP<br>
+                ファイルサイズ：1枚あたり20MBまで
+            </p>
+
+            <div class="upload-actions">
+
+                <button type="submit" class="upload-button">
+                    画像をアップロード
+                </button>
+
+                <a
+                    href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
+                    class="cancel-link"
+                >
+                    キャンセル
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,167 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}{{ page_heading }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .form-container {
+        max-width: 700px;
+    }
+
+    .form-intro {
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 30px;
+        line-height: 1.8;
+    }
+
+    .archive-form {
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 4px;
+        padding: 30px;
+    }
+
+    .form-field {
+        margin-bottom: 25px;
+    }
+
+    .form-field label {
+        display: block;
+        color: #c5a982;
+        font-size: 11px;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+        width: 100%;
+        box-sizing: border-box;
+        background: #111;
+        border: 1px solid #383838;
+        border-radius: 3px;
+        padding: 12px;
+        color: #eee;
+        font-size: 13px;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+        outline: none;
+        border-color: #c5a982;
+    }
+
+    .form-field textarea {
+        resize: vertical;
+    }
+
+    .field-error {
+        color: #d98b80;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .help-text {
+        color: #777;
+        font-size: 11px;
+        margin-top: 7px;
+        line-height: 1.6;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 35px;
+    }
+
+    .save-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 3px;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .save-button {
+        background: #c5a982;
+        color: #111;
+        border: 1px solid #c5a982;
+    }
+
+    .cancel-button {
+        background: transparent;
+        color: #aaa;
+        border: 1px solid #383838;
+    }
+
+    @media (max-width: 600px) {
+        .archive-form {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="form-container">
+
+    <p class="form-intro">
+        コレクションを作成し、記録を整理します。
+    </p>
+
+    <form method="post" class="archive-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="field-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-field">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}*{% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <div class="help-text">
+                        {{ field.help_text }}
+                    </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="save-button">
+                保存する
+            </button>
+
+            <a href="{% url 'private_archive:collection_list' %}"
+               class="cancel-button">
+                キャンセル
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

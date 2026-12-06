@@ -1,0 +1,367 @@
+
+{% extends "private_archive/base.html" %}
+
+{% block title %}{{ entry.title }} | PRIVATE ARCHIVE{% endblock %}
+
+{% block page_title %}記録の詳細{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .detail-header {
+        margin-bottom: 28px;
+    }
+
+    .detail-category {
+        color: #999;
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        margin-bottom: 10px;
+    }
+
+    .detail-title {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #f0f0f0;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-description {
+        color: #aaa;
+        line-height: 1.8;
+        white-space: pre-wrap;
+    }
+
+    /* 操作ボタン */
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid #444;
+        border-radius: 6px;
+        background: #292929;
+        color: #eee;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: 0.2s;
+    }
+
+    .action-button:hover {
+        background: #383838;
+        border-color: #777;
+    }
+
+    .action-button-danger {
+        background: #642b2b;
+        border-color: #8b3535;
+        color: #fff;
+    }
+
+    .action-button-danger:hover {
+        background: #7a3333;
+    }
+
+    /* 情報パネル */
+
+    .detail-panel {
+        background: #181818;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .detail-panel h3 {
+        color: #ddd;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        margin-bottom: 20px;
+        font-weight: 400;
+    }
+
+    .detail-field {
+        display: grid;
+        grid-template-columns: minmax(120px, 220px) 1fr;
+        gap: 20px;
+        padding: 15px 0;
+        border-bottom: 1px solid #303030;
+    }
+
+    .detail-field:last-child {
+        border-bottom: none;
+    }
+
+    .field-name {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .field-value {
+        color: #eee;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    /* 画像 */
+
+    .image-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
+    }
+
+    .image-item img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #222;
+    }
+
+    .image-caption {
+        color: #aaa;
+        font-size: 0.8rem;
+        margin-top: 8px;
+        line-height: 1.6;
+    }
+
+    .image-delete-link {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 6px 12px;
+        background: #642b2b;
+        border: 1px solid #8b3535;
+        border-radius: 5px;
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.75rem;
+    }
+
+    .image-delete-link:hover {
+        background: #7a3333;
+    }
+
+    /* 作成・更新日時 */
+
+    .detail-meta {
+        color: #777;
+        font-size: 0.8rem;
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #aaa;
+        text-decoration: none;
+        margin-bottom: 24px;
+    }
+
+    .back-link:hover {
+        color: #fff;
+    }
+
+    @media (max-width: 600px) {
+        .detail-title {
+            font-size: 1.5rem;
+        }
+
+        .detail-panel {
+            padding: 18px;
+        }
+
+        .detail-field {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+    }
+</style>
+
+
+<div class="detail-container">
+
+    <!-- 一覧に戻る -->
+
+    <a
+        href="{% url 'private_archive:entry_list' collection.pk %}"
+        class="back-link"
+    >
+        ← 記録一覧に戻る
+    </a>
+
+
+    <!-- 操作ボタン -->
+
+    <div class="detail-actions">
+
+        <a
+            href="{% url 'private_archive:entry_update' collection.pk entry.pk %}"
+            class="action-button"
+        >
+            編集する
+        </a>
+
+        <a
+            href="{% url 'private_archive:entry_delete' collection.pk entry.pk %}"
+            class="action-button action-button-danger"
+        >
+            記録を削除
+        </a>
+
+        <a
+            href="{% url 'private_archive:image_upload' collection.pk entry.pk %}"
+            class="action-button"
+        >
+            ＋ 画像を追加
+        </a>
+
+    </div>
+
+
+    <!-- 記録の基本情報 -->
+
+    <div class="detail-header">
+
+        <div class="detail-category">
+            {{ collection.name }}
+        </div>
+
+        <h1 class="detail-title">
+            {{ entry.title }}
+        </h1>
+
+        {% if entry.description %}
+            <div class="detail-description">
+                {{ entry.description }}
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- カスタム情報 -->
+
+    {% if custom_fields %}
+
+        <section class="detail-panel">
+
+            <h3>登録情報</h3>
+
+            {% for field in custom_fields %}
+
+                <div class="detail-field">
+
+                    <div class="field-name">
+                        {{ field.name }}
+                    </div>
+
+                    <div class="field-value">
+
+                        {% if field.field_type == "checkbox" %}
+
+                            {% if field.value %}
+                                はい
+                            {% else %}
+                                いいえ
+                            {% endif %}
+
+                        {% elif field.value == True %}
+
+                            はい
+
+                        {% elif field.value == False %}
+
+                            いいえ
+
+                        {% elif field.value %}
+
+                            {{ field.value }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- 画像 -->
+
+    {% if images %}
+
+        <section class="detail-panel">
+
+            <h3>画像</h3>
+
+            <div class="image-grid">
+
+                {% for image in images %}
+
+                    <div class="image-item">
+
+                        <img
+    src="{% url 'private_archive:image_serve' image.pk %}"
+    alt="{{ image.caption|default:image.original_filename }}"
+>
+
+                        {% if image.caption %}
+
+                            <p class="image-caption">
+                                {{ image.caption }}
+                            </p>
+
+                        {% endif %}
+
+                        <a
+                            href="{% url 'private_archive:image_delete' collection.pk entry.pk image.pk %}"
+                            class="image-delete-link"
+                        >
+                            画像を削除
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- 作成・更新日時 -->
+
+    <div class="detail-meta">
+
+        作成日時：{{ entry.created_at|date:"Y年m月d日 H:i" }}<br>
+
+        最終更新：{{ entry.updated_at|date:"Y年m月d日 H:i" }}
+
+    </div>
+
+</div>
+
+{% endblock %}
