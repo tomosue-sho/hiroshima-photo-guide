@@ -55,6 +55,7 @@
         border: 1px solid #303030;
         border-radius: 4px;
         padding: 0;
+        overflow: hidden;
         transition: 0.2s;
     }
 
@@ -63,24 +64,52 @@
         border-color: #c5a982;
     }
 
+    /* サムネイル */
+
+    .collection-cover {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .collection-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s;
+    }
+
+    .collection-card:hover .collection-cover img {
+        transform: scale(1.04);
+    }
+
+    .collection-cover-placeholder {
+        color: #c5a982;
+        font-size: 32px;
+        opacity: 0.65;
+    }
+
     /* 詳細ページへのリンク */
 
     .collection-main-link {
         display: block;
-        padding: 25px;
         color: inherit;
         text-decoration: none;
         border-radius: 4px;
     }
 
+    .collection-main-content {
+        padding: 22px 25px 20px;
+    }
+
     .collection-main-link:focus-visible {
         outline: 2px solid #c5a982;
         outline-offset: -3px;
-    }
-
-    .collection-icon {
-        font-size: 24px;
-        margin-bottom: 20px;
     }
 
     .collection-name {
@@ -175,22 +204,16 @@
 </style>
 
 
-<!-- ページ説明 -->
-
 <div class="page-intro">
     <p>コレクションを一覧表示し、整理・管理できます。</p>
 </div>
 
-
-<!-- 新規コレクション -->
 
 <a href="{% url 'private_archive:collection_create' %}"
    class="new-collection-button">
     ＋ 新しいコレクション
 </a>
 
-
-<!-- コレクション一覧 -->
 
 <div class="section-label">すべてのコレクション</div>
 
@@ -202,31 +225,55 @@
 
     <div class="collection-card">
 
-        <!-- 詳細ページへのリンク -->
-
         <a href="{% url 'private_archive:collection_detail' collection.pk %}"
            class="collection-main-link">
 
-            <div class="collection-icon">
-                {{ collection.icon|default:"◇" }}
+            <div class="collection-cover">
+
+                {% if collection.cover_image %}
+
+                    {% if collection.cover_image.thumbnail %}
+                    <img
+                        src="{% url 'private_archive:image_serve' collection.cover_image.pk %}"
+                        alt="{{ collection.name }}"
+                        loading="lazy"
+                    >
+                    {% else %}
+                    <img
+                        src="{% url 'private_archive:image_serve' collection.cover_image.pk %}"
+                        alt="{{ collection.name }}"
+                        loading="lazy"
+                    >
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="collection-cover-placeholder">
+                        {{ collection.icon|default:"◇" }}
+                    </div>
+
+                {% endif %}
+
             </div>
 
-            <div class="collection-name">
-                {{ collection.name }}
-            </div>
+            <div class="collection-main-content">
 
-            <div class="collection-description">
-                {{ collection.description|default:"説明はありません。" }}
-            </div>
+                <div class="collection-name">
+                    {{ collection.name }}
+                </div>
 
-            <div class="collection-meta">
-                <span>記録 {{ collection.entries.count }} 件</span>
-                <span>画像 {{ collection.images.count }} 枚</span>
+                <div class="collection-description">
+                    {{ collection.description|default:"説明はありません。" }}
+                </div>
+
+                <div class="collection-meta">
+                    <span>記録 {{ collection.entries.count }} 件</span>
+                    <span>画像 {{ collection.images.count }} 枚</span>
+                </div>
+
             </div>
 
         </a>
-
-        <!-- 編集・削除 -->
 
         <div class="collection-actions">
 

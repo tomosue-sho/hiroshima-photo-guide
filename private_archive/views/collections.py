@@ -11,7 +11,17 @@ from ..forms import CollectionForm
 def collection_list(request):
     collections = Collection.objects.filter(
         is_active=True
-    ).prefetch_related("entries", "images")
+    ).prefetch_related(
+        "entries",
+        "images",
+    )
+
+    for collection in collections:
+        collection.cover_image = collection.images.order_by(
+            "sort_order",
+            "created_at",
+            "id",
+        ).first()
 
     return render(
         request,
@@ -20,7 +30,6 @@ def collection_list(request):
             "collections": collections,
         },
     )
-
 
 @login_required
 def collection_create(request):
