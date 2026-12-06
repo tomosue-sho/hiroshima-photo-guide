@@ -56,7 +56,6 @@
     }
 
     .entry-card {
-        padding: 20px;
         border: 1px solid rgba(255,255,255,0.12);
         border-radius: 10px;
         background: rgba(255,255,255,0.03);
@@ -64,22 +63,32 @@
     }
 
     .entry-card:hover {
-        border-color: #777;
-        background: rgba(255,255,255,0.05);
+        border-color: #c5a982;
+        background: rgba(255,255,255,0.06);
+    }
+
+    .entry-card-link {
+        display: block;
+        height: 100%;
+        padding: 20px;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 10px;
+    }
+
+    .entry-card-link:focus-visible {
+        outline: 2px solid #c5a982;
+        outline-offset: -3px;
     }
 
     .entry-card h3 {
         margin: 0 0 10px;
         font-size: 17px;
+        color: #eee;
         overflow-wrap: anywhere;
     }
 
-    .entry-card h3 a {
-        color: #eee;
-        text-decoration: none;
-    }
-
-    .entry-card h3 a:hover {
+    .entry-card-link:hover h3 {
         color: #d6d0c5;
     }
 
@@ -116,18 +125,12 @@
 </style>
 
 
-<!-- ページ説明 -->
-
 <div class="page-intro">
-
     <p>
         {{ collection.name }} に登録されている記録の一覧です。
     </p>
-
 </div>
 
-
-<!-- 操作ボタン -->
 
 <div class="page-actions">
 
@@ -148,8 +151,6 @@
 </div>
 
 
-<!-- 記録一覧 -->
-
 {% if entries %}
 
     <div class="entry-list">
@@ -158,30 +159,33 @@
 
             <div class="entry-card">
 
-                <h3>
+                <a
+                    href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
+                    class="entry-card-link"
+                >
 
-                    <a href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}">
+                    <h3>
                         {{ entry.title }}
-                    </a>
 
-                    {% if entry.is_favorite %}
-                        <span class="favorite" title="お気に入り">★</span>
+                        {% if entry.is_favorite %}
+                            <span class="favorite" title="お気に入り">★</span>
+                        {% endif %}
+                    </h3>
+
+                    {% if entry.description %}
+
+                        <div class="entry-description">
+                            {{ entry.description|truncatechars:120 }}
+                        </div>
+
                     {% endif %}
 
-                </h3>
-
-                {% if entry.description %}
-
-                    <div class="entry-description">
-                        {{ entry.description|truncatechars:120 }}
+                    <div class="entry-meta">
+                        更新日時：
+                        {{ entry.updated_at|date:"Y年m月d日 H:i" }}
                     </div>
 
-                {% endif %}
-
-                <div class="entry-meta">
-                    更新日時：
-                    {{ entry.updated_at|date:"Y年m月d日 H:i" }}
-                </div>
+                </a>
 
             </div>
 
