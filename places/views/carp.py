@@ -57,3 +57,4 @@ def carp_news_detail(
             "news": news,
         },
     )
+

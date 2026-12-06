@@ -3241,3 +3241,17 @@ Top Back
     margin: 0 auto;
     border-radius: 4px;
 }
+.private-entry-link {
+    color: #777;
+    opacity: 0.35;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+.private-entry-link:hover,
+.private-entry-link:focus-visible {
+    color: #aaa;
+    opacity: 1;
+}

@@ -54,13 +54,28 @@
         background: #191919;
         border: 1px solid #303030;
         border-radius: 4px;
-        padding: 25px;
+        padding: 0;
         transition: 0.2s;
     }
 
     .collection-card:hover {
         background: #222;
         border-color: #c5a982;
+    }
+
+    /* 詳細ページへのリンク */
+
+    .collection-main-link {
+        display: block;
+        padding: 25px;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+
+    .collection-main-link:focus-visible {
+        outline: 2px solid #c5a982;
+        outline-offset: -3px;
     }
 
     .collection-icon {
@@ -72,15 +87,6 @@
         font-size: 17px;
         font-weight: 400;
         margin-bottom: 10px;
-    }
-
-    .collection-name-link {
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .collection-name-link:hover {
-        color: #c5a982;
     }
 
     .collection-description {
@@ -105,12 +111,21 @@
 
     /* 編集・削除 */
 
+    .collection-actions {
+        display: flex;
+        gap: 10px;
+        padding: 0 25px 22px;
+    }
+
     .collection-edit,
     .collection-delete {
         display: inline-block;
-        margin-top: 18px;
+        padding: 9px 16px;
+        border: 1px solid #303030;
+        border-radius: 3px;
         font-size: 11px;
         text-decoration: none;
+        transition: 0.2s;
     }
 
     .collection-edit {
@@ -118,15 +133,18 @@
     }
 
     .collection-edit:hover {
+        background: #30291f;
+        border-color: #c5a982;
         color: #e0c9a8;
     }
 
     .collection-delete {
         color: #d98b80;
-        margin-left: 15px;
     }
 
     .collection-delete:hover {
+        background: #30201e;
+        border-color: #d98b80;
         color: #f0a69a;
     }
 
@@ -184,25 +202,31 @@
 
     <div class="collection-card">
 
-        <div class="collection-icon">
-            {{ collection.icon|default:"◇" }}
-        </div>
+        <!-- 詳細ページへのリンク -->
 
-        <div class="collection-name">
-            <a href="{% url 'private_archive:collection_detail' collection.pk %}"
-               class="collection-name-link">
+        <a href="{% url 'private_archive:collection_detail' collection.pk %}"
+           class="collection-main-link">
+
+            <div class="collection-icon">
+                {{ collection.icon|default:"◇" }}
+            </div>
+
+            <div class="collection-name">
                 {{ collection.name }}
-            </a>
-        </div>
+            </div>
 
-        <div class="collection-description">
-            {{ collection.description|default:"説明はありません。" }}
-        </div>
+            <div class="collection-description">
+                {{ collection.description|default:"説明はありません。" }}
+            </div>
 
-        <div class="collection-meta">
-            <span>記録 {{ collection.entries.count }} 件</span>
-            <span>画像 {{ collection.images.count }} 枚</span>
-        </div>
+            <div class="collection-meta">
+                <span>記録 {{ collection.entries.count }} 件</span>
+                <span>画像 {{ collection.images.count }} 枚</span>
+            </div>
+
+        </a>
+
+        <!-- 編集・削除 -->
 
         <div class="collection-actions">
 
