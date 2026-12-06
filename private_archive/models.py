@@ -132,7 +132,7 @@ class Entry(models.Model):
 
     collection = models.ForeignKey(
         Collection,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="entries",
         verbose_name="カテゴリー",
     )

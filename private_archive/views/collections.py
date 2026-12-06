@@ -1,9 +1,9 @@
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models.deletion import ProtectedError
+from django.db.models import Q
 
-from ..models import Collection
+from ..models import Collection, ImageAsset
 from ..forms import CollectionForm
 
 
@@ -67,22 +67,43 @@ def collection_update(request, pk):
         },
     )
 
+
 @login_required
 def collection_delete(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
 
     if request.method == "POST":
+        images = ImageAsset.objects.filter(
+            Q(collection=collection) |
+            Q(entry__collection=collection)
+        ).distinct()
+
         try:
+            # Delete the actual files from private R2 storage first.
+            for image in images:
+                if image.file:
+                    image.file.delete(save=False)
+
+                if image.thumbnail:
+                    image.thumbnail.delete(save=False)
+
+            # Delete image records, then the collection and its entries.
+            images.delete()
             collection.delete()
+
             return redirect("private_archive:collection_list")
 
-        except ProtectedError:
+        except Exception:
             return render(
                 request,
                 "private_archive/collection_confirm_delete.html",
                 {
                     "collection": collection,
-                    "error": "This collection contains entries and cannot be deleted.",
+                    "error": (
+                        "画像ファイルの削除に失敗しました。"
+                        "コレクションは削除されていません。"
+                        "もう一度お試しください。"
+                    ),
                 },
             )
 

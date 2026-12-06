@@ -1183,159 +1183,13 @@ iframe {
    Diary Detail
    ========================================= */
 
-   .diary-detail {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding-bottom: 100px;
-}
-
-
-/* Header */
-
-.diary-detail-header {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 60px 0 50px;
-    text-align: center;
-}
-
-.diary-detail-header .diary-date {
-    margin-bottom: 20px;
-
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-
-    color: #8a857d;
-    text-transform: uppercase;
-}
-
-.diary-detail-header h1 {
-    margin-bottom: 25px;
-
-    font-size: 4rem;
-    line-height: 1.15;
-}
-
-.diary-detail-excerpt {
-    max-width: 650px;
-    margin: 0 auto;
-
-    color: #6f6a63;
-
-    font-size: 1rem;
-    line-height: 1.9;
-}
-
-
-/* Main Image */
-
-.diary-detail-image {
-    width: 100%;
-    margin-bottom: 70px;
-}
-
-.diary-detail-image img {
-    width: 100%;
-    height: auto;
-
-    display: block;
-}
-
-
-/* Body */
-
-.diary-detail-body {
-    max-width: 680px;
-    margin: 0 auto;
-
-    color: #403d38;
-
-    font-size: 1.05rem;
-    line-height: 2.15;
-}
-
-.diary-detail-body p {
-    margin-bottom: 2rem;
-}
-
-
-/* Back */
-
-.diary-detail-back {
-    max-width: 680px;
-    margin: 80px auto 0;
-
-    padding-top: 25px;
-
-    border-top: 1px solid #d8d3ca;
-}
-
-.diary-detail-back a {
-    color: #2f2d2a;
-
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-
-    text-decoration: none;
-}
-
-.diary-detail-back a:hover {
-    opacity: 0.6;
-}
-
-
-/* Mobile */
-
-@media (max-width: 768px) {
-
-    .diary-detail {
-        padding-bottom: 60px;
-    }
-
-    .diary-detail-header {
-        padding: 35px 0 35px;
-    }
-
-    .diary-detail-header h1 {
-        font-size: 2.7rem;
-    }
-
-    .diary-detail-excerpt {
-        font-size: 0.9rem;
-        line-height: 1.8;
-    }
-
-    .diary-detail-image {
-        margin-bottom: 45px;
-    }
-
-    .diary-detail-body {
-        font-size: 1rem;
-        line-height: 2;
-    }
-
-    .diary-detail-body p {
-        margin-bottom: 1.7rem;
-    }
-
-    .diary-detail-back {
-        margin-top: 55px;
-    }
-
-}
-
-/* =========================================
-   Diary Detail
-   ========================================= */
-
-   .diary-detail {
+.diary-detail {
     max-width: 1100px;
     margin: 0 auto;
     padding-bottom: 80px;
 }
 
-
-/* ===== Header ===== */
+/* Header */
 
 .diary-detail-header {
     max-width: 760px;
@@ -1346,71 +1200,59 @@ iframe {
 
 .diary-detail-header .diary-date {
     margin-bottom: 18px;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: #8a857d;
+    text-transform: uppercase;
 }
 
 .diary-detail-header h1 {
+    margin-bottom: 25px;
     font-size: 3.8rem;
     line-height: 1.15;
-    margin-bottom: 25px;
 }
 
 .diary-detail-excerpt {
     max-width: 650px;
     margin: 0 auto;
-
     color: #6f6a63;
-
-    line-height: 1.9;
     font-size: 1rem;
+    line-height: 1.9;
 }
 
-
-/* ===== Lead Image ===== */
+/* Lead Image */
 
 .diary-detail-lead-image {
     width: 82%;
     max-width: 900px;
-
     margin: 0 auto 90px;
-
     overflow: hidden;
 }
 
 .diary-detail-lead-image img {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
-
     object-fit: cover;
-
-    display: block;
 }
 
-/* ===== Photo Story ===== */
+/* Photo Story */
 
 .diary-photo-story {
     display: flex;
     flex-direction: column;
-
     gap: 110px;
 }
 
-
-/* ===== Individual Photo + Caption ===== */
-
 .diary-story-item {
     display: grid;
-
     grid-template-columns: 1.15fr 0.85fr;
-
     align-items: center;
-
     gap: 70px;
-
     margin: 0;
 }
 
-
-/* ===== Reverse ===== */
+/* Reverse Layout */
 
 .diary-story-reverse {
     grid-template-columns: 0.85fr 1.15fr;
@@ -1424,23 +1266,18 @@ iframe {
     order: 1;
 }
 
-
-/* ===== Story Image ===== */
+/* Story Image */
 
 .diary-story-image {
     overflow: hidden;
 }
 
 .diary-story-image img {
+    display: block;
     width: 100%;
     height: auto;
-
     max-height: 600px;
-
-    display: block;
-
     object-fit: contain;
-
     transition:
         transform 0.5s ease,
         filter 0.5s ease;
@@ -1451,37 +1288,27 @@ iframe {
     filter: contrast(1.02);
 }
 
-
-/* ===== Caption ===== */
+/* Caption */
 
 .diary-story-caption {
     margin: 0;
-
-    color: #625e57;
-
-    font-size: 0.95rem;
-
-    line-height: 2;
-
     padding: 20px 0;
+    color: #625e57;
+    font-size: 0.95rem;
+    line-height: 2;
 }
 
 .diary-story-caption p {
     margin-bottom: 1rem;
 }
 
-
-/* ===== Body ===== */
+/* Body */
 
 .diary-detail-body {
     max-width: 680px;
-
     margin: 90px auto 0;
-
     color: #3f3b36;
-
     font-size: 1.02rem;
-
     line-height: 2.15;
 }
 
@@ -1489,50 +1316,35 @@ iframe {
     margin-bottom: 2rem;
 }
 
-
-/* ===== Back ===== */
+/* Back */
 
 .diary-detail-back {
     margin-top: 110px;
-
     padding-top: 30px;
-
     border-top: 1px solid #d8d3ca;
-
     text-align: center;
 }
 
 .diary-detail-back a {
-    color: #2f2d2a;
-
-    font-size: 0.78rem;
-
-    letter-spacing: 0.08em;
-
-    text-decoration: none;
-
-    border-bottom: 1px solid #2f2d2a;
-
     padding-bottom: 4px;
+    color: #2f2d2a;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border-bottom: 1px solid #2f2d2a;
 }
 
 .diary-detail-back a:hover {
     opacity: 0.6;
 }
 
-
-/* =========================================
-   Diary Detail - Mobile
-   ========================================= */
+/* Mobile */
 
 @media (max-width: 768px) {
 
     .diary-detail {
         padding-bottom: 50px;
     }
-
-
-    /* Header */
 
     .diary-detail-header {
         padding: 30px 0 45px;
@@ -1548,28 +1360,12 @@ iframe {
         line-height: 1.8;
     }
 
-
-    /* Lead Image */
-
     .diary-detail-lead-image {
         width: 82%;
         max-width: 900px;
-    
         margin: 0 auto 90px;
-    
         overflow: hidden;
     }
-    
-    .diary-detail-lead-image img {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-    
-        object-fit: cover;
-    
-        display: block;
-    }
-
-    /* Story */
 
     .diary-photo-story {
         gap: 70px;
@@ -1577,14 +1373,10 @@ iframe {
 
     .diary-story-item,
     .diary-story-reverse {
-
         display: flex;
-
         flex-direction: column;
-
-        gap: 22px;
-
         align-items: stretch;
+        gap: 22px;
     }
 
     .diary-story-reverse .diary-story-image,
@@ -1598,30 +1390,19 @@ iframe {
 
     .diary-story-caption {
         padding: 0;
-
         font-size: 0.9rem;
-
         line-height: 1.8;
     }
 
-
-    /* Body */
-
     .diary-detail-body {
         margin-top: 60px;
-
         font-size: 0.95rem;
-
         line-height: 2;
     }
-
-
-    /* Back */
 
     .diary-detail-back {
         margin-top: 70px;
     }
-
 }
 
 /* ===== Diary hidden link ===== */
@@ -2005,6 +1786,7 @@ iframe {
 
     color: #6f6a64;
 }
+
 /* ---------------------------------------------------------
    Lake List
    --------------------------------------------------------- */
