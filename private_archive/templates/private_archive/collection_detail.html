@@ -55,6 +55,7 @@
     }
 
     .entry-card {
+        display: block;
         background: #191919;
         border: 1px solid #303030;
         border-radius: 4px;
@@ -97,11 +98,25 @@
         overflow: hidden;
     }
 
+    .image-open {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: #111;
+        cursor: zoom-in;
+    }
+
     .image-card img {
         display: block;
         width: 100%;
         aspect-ratio: 4 / 3;
-        object-fit: cover;
+        object-fit: contain;
+        transition: opacity 0.2s;
+    }
+
+    .image-open:hover img {
+        opacity: 0.8;
     }
 
     .image-caption {
@@ -139,6 +154,55 @@
         color: #e0c9a8;
     }
 
+    /* 画像拡大表示 */
+
+    .image-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.94);
+        align-items: center;
+        justify-content: center;
+        padding: 55px 25px;
+    }
+
+    .image-modal.is-open {
+        display: flex;
+    }
+
+    .image-modal img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .image-modal-close {
+        position: absolute;
+        top: 15px;
+        right: 22px;
+        border: none;
+        background: transparent;
+        color: #fff;
+        font-size: 32px;
+        font-weight: 300;
+        cursor: pointer;
+        padding: 5px 12px;
+    }
+
+    .image-modal-caption {
+        position: absolute;
+        bottom: 15px;
+        left: 20px;
+        right: 20px;
+        color: #aaa;
+        font-size: 12px;
+        text-align: center;
+    }
+
     @media (max-width: 900px) {
         .image-grid {
             grid-template-columns: repeat(3, 1fr);
@@ -148,6 +212,10 @@
     @media (max-width: 600px) {
         .image-grid {
             grid-template-columns: repeat(2, 1fr);
+        }
+
+        .image-modal {
+            padding: 55px 12px;
         }
     }
 </style>
@@ -232,14 +300,24 @@
 
     <div class="image-grid">
 
-                {% for image in images %}
+        {% for image in images %}
 
         <div class="image-card">
 
             {% if image.file %}
-                <img src="{% url 'private_archive:image_serve' image.pk %}"
-                     alt="{{ image.caption|default:image.original_filename }}"
-                     loading="lazy">
+            <button
+                type="button"
+                class="image-open"
+                data-image-url="{% url 'private_archive:image_serve' image.pk %}"
+                data-image-caption="{{ image.caption|default:image.original_filename|default:'名称未設定の画像'|escape }}"
+                aria-label="画像を拡大表示"
+            >
+                <img
+                    src="{% url 'private_archive:image_serve' image.pk %}"
+                    alt="{{ image.caption|default:image.original_filename }}"
+                    loading="lazy"
+                >
+            </button>
             {% endif %}
 
             <div class="image-caption">
@@ -259,6 +337,26 @@
     </div>
 
     {% endif %}
+
+</div>
+
+
+<!-- 画像拡大モーダル -->
+
+<div class="image-modal" id="imageModal" aria-hidden="true">
+
+    <button
+        type="button"
+        class="image-modal-close"
+        id="imageModalClose"
+        aria-label="閉じる"
+    >
+        ×
+    </button>
+
+    <img id="modalImage" src="" alt="">
+
+    <div class="image-modal-caption" id="modalCaption"></div>
 
 </div>
 
@@ -284,5 +382,58 @@
     </a>
 
 </div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("imageModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalCaption = document.getElementById("modalCaption");
+    const closeButton = document.getElementById("imageModalClose");
+
+    function closeModal() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        modalImage.src = "";
+        document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".image-open").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            modalImage.src = button.dataset.imageUrl;
+            modalImage.alt = button.dataset.imageCaption;
+            modalCaption.textContent = button.dataset.imageCaption;
+
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+
+        });
+
+    });
+
+    closeButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modal.classList.contains("is-open")) {
+            closeModal();
+        }
+    });
+
+});
+</script>
 
 {% endblock %}
