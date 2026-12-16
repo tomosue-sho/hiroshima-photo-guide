@@ -54,7 +54,7 @@ def entry_create(request, collection_pk):
                 if field.key in form.cleaned_data
             }
 
-            entry = Entry.objects.create(
+            Entry.objects.create(
                 collection=collection,
                 title=form.cleaned_data["title"],
                 description=form.cleaned_data["description"],
@@ -80,6 +80,7 @@ def entry_create(request, collection_pk):
             "page_heading": "New Entry",
         },
     )
+
 
 @login_required
 def entry_detail(request, collection_pk, pk):
@@ -119,6 +120,7 @@ def entry_detail(request, collection_pk, pk):
             "images": images,
         },
     )
+
 
 @login_required
 def entry_update(request, collection_pk, pk):
@@ -184,6 +186,7 @@ def entry_update(request, collection_pk, pk):
         },
     )
 
+
 @login_required
 def entry_delete(request, collection_pk, pk):
     collection = get_object_or_404(
@@ -202,8 +205,8 @@ def entry_delete(request, collection_pk, pk):
         entry.delete()
 
         return redirect(
-            "private_archive:entry_list",
-            collection_pk=collection.pk,
+            "private_archive:collection_detail",
+            pk=collection.pk,
         )
 
     return render(
@@ -214,6 +217,7 @@ def entry_delete(request, collection_pk, pk):
             "entry": entry,
         },
     )
+
 
 @login_required
 def image_upload(request, collection_pk, pk):
@@ -247,9 +251,8 @@ def image_upload(request, collection_pk, pk):
                 )
 
             return redirect(
-                "private_archive:entry_detail",
-                collection_pk=collection.pk,
-                pk=entry.pk,
+                "private_archive:collection_detail",
+                pk=collection.pk,
             )
 
     else:
@@ -264,6 +267,7 @@ def image_upload(request, collection_pk, pk):
             "entry": entry,
         },
     )
+
 
 @login_required
 def image_delete(request, collection_pk, pk, image_pk):
@@ -295,9 +299,8 @@ def image_delete(request, collection_pk, pk, image_pk):
         image.delete()
 
         return redirect(
-            "private_archive:entry_detail",
-            collection_pk=collection.pk,
-            pk=entry.pk,
+            "private_archive:collection_detail",
+            pk=collection.pk,
         )
 
     return render(
