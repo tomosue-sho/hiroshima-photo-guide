@@ -21,6 +21,7 @@
     .welcome p {
         color: #888;
         font-size: 13px;
+        line-height: 1.8;
     }
 
     .section-label {
@@ -34,7 +35,7 @@
 
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 15px;
         margin-bottom: 45px;
     }
@@ -61,14 +62,9 @@
 
     /* クイックアクセス */
 
-    .quick-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-    }
-
     .quick-card {
         display: block;
+        max-width: 420px;
         background: #191919;
         border: 1px solid #303030;
         padding: 25px;
@@ -85,34 +81,38 @@
         font-size: 15px;
         font-weight: 400;
         margin: 0 0 10px;
+        color: #ddd;
     }
 
     .quick-card p {
         color: #888;
         font-size: 12px;
+        line-height: 1.7;
         margin: 0;
-    }
-
-    .quick-card-disabled {
-        opacity: 0.45;
-        cursor: default;
     }
 
     /* スマートフォン対応 */
 
-    @media (max-width: 900px) {
+    @media (max-width: 600px) {
         .stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 500px) {
-        .quick-grid {
-            grid-template-columns: 1fr;
+            gap: 8px;
         }
 
         .stat-card {
-            padding: 18px;
+            padding: 16px 12px;
+        }
+
+        .stat-number {
+            font-size: 26px;
+        }
+
+        .stat-name {
+            font-size: 10px;
+            letter-spacing: 0;
+        }
+
+        .quick-card {
+            max-width: none;
         }
     }
 </style>
@@ -134,7 +134,7 @@
 
 <!-- 統計情報 -->
 
-<div class="section-label">概要</div>
+<div class="section-label">OVERVIEW</div>
 
 <div class="stats-grid">
 
@@ -153,64 +153,22 @@
         <div class="stat-name">画像</div>
     </div>
 
-    <div class="stat-card">
-        <div class="stat-number">0</div>
-        <div class="stat-name">記事</div>
-    </div>
-
 </div>
 
 
 <!-- クイックアクセス -->
 
-<div class="section-label">クイックアクセス</div>
+<div class="section-label">LIBRARY</div>
 
-<div class="quick-grid">
+<a href="{% url 'private_archive:collection_list' %}"
+   class="quick-card">
 
-    <a href="{% url 'private_archive:collection_list' %}"
-       class="quick-card">
+    <h3>コレクション</h3>
 
-        <h3>コレクション</h3>
+    <p>
+        コレクションの一覧・管理を行います。
+    </p>
 
-        <p>
-            コレクションの一覧・管理を行います。
-        </p>
-
-    </a>
-
-
-    <div class="quick-card quick-card-disabled">
-
-        <h3>最近の記録</h3>
-
-        <p>
-            最近追加した記録を確認できます。
-        </p>
-
-    </div>
-
-
-    <div class="quick-card quick-card-disabled">
-
-        <h3>画像ライブラリ</h3>
-
-        <p>
-            保存した画像を管理できます。
-        </p>
-
-    </div>
-
-
-    <div class="quick-card quick-card-disabled">
-
-        <h3>記事・メモ</h3>
-
-        <p>
-            知識や個人的な記録を保存できます。
-        </p>
-
-    </div>
-
-</div>
+</a>
 
 {% endblock %}
