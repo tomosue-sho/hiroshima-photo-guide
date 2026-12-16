@@ -9,7 +9,7 @@
 
 <style>
     .page-intro {
-        margin-bottom: 30px;
+        margin-bottom: 35px;
     }
 
     .collection-description {
@@ -28,7 +28,7 @@
     }
 
     .section {
-        margin-top: 45px;
+        margin-top: 40px;
     }
 
     .section-header {
@@ -49,49 +49,55 @@
         font-size: 11px;
     }
 
-    .entry-list {
-        display: grid;
-        gap: 10px;
+    /* 記事ごとの画像グループ */
+
+    .entry-gallery {
+        margin-bottom: 42px;
     }
 
-    .entry-card {
-        display: block;
-        background: #191919;
-        border: 1px solid #303030;
-        border-radius: 4px;
-        padding: 20px;
-        transition: border-color 0.2s;
+    .entry-gallery-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 15px;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #303030;
     }
 
-    .entry-card:hover {
-        border-color: #6a5b48;
-    }
-
-    .entry-title {
+    .entry-gallery-title {
         color: #ddd;
-        font-size: 14px;
-        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 400;
     }
 
-    .entry-description {
+    .entry-gallery-date {
+        margin-top: 6px;
+        color: #666;
+        font-size: 10px;
+    }
+
+    .entry-gallery-count {
+        flex-shrink: 0;
+        color: #777;
+        font-size: 11px;
+    }
+
+    .entry-gallery-description {
+        margin-bottom: 15px;
         color: #888;
         font-size: 12px;
         line-height: 1.7;
     }
 
-    .entry-date {
-        color: #666;
-        font-size: 10px;
-        margin-top: 12px;
-    }
-
     .image-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
     }
 
     .image-card {
+        min-width: 0;
         background: #191919;
         border: 1px solid #303030;
         border-radius: 4px;
@@ -124,6 +130,56 @@
         color: #aaa;
         font-size: 11px;
         line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* 未分類画像 */
+
+    .unassigned-section {
+        margin-top: 55px;
+        padding-top: 25px;
+        border-top: 1px solid #303030;
+    }
+
+    /* 記録一覧 */
+
+    .entry-list {
+        display: grid;
+        gap: 8px;
+    }
+
+    .entry-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 16px;
+        background: #191919;
+        border: 1px solid #303030;
+        border-radius: 4px;
+        transition: border-color 0.2s;
+    }
+
+    .entry-card:hover {
+        border-color: #6a5b48;
+    }
+
+    .entry-title {
+        color: #ccc;
+        font-size: 13px;
+    }
+
+    .entry-description {
+        margin-top: 5px;
+        color: #777;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .entry-date {
+        flex-shrink: 0;
+        color: #666;
+        font-size: 10px;
     }
 
     .empty-state {
@@ -205,17 +261,22 @@
 
     @media (max-width: 900px) {
         .image-grid {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
     @media (max-width: 600px) {
         .image-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
         }
 
         .image-modal {
             padding: 55px 12px;
+        }
+
+        .entry-card {
+            align-items: flex-start;
         }
     }
 </style>
@@ -237,12 +298,98 @@
 </div>
 
 
+<!-- 記事ごとの画像一覧 -->
+
+<div class="section">
+
+    <div class="section-header">
+        <div class="section-label">IMAGE GALLERY</div>
+        <div class="section-count">{{ images.count }} 枚</div>
+    </div>
+
+    {% for entry in entries %}
+
+        {% if entry.display_images %}
+
+        <div class="entry-gallery">
+
+            <div class="entry-gallery-header">
+
+                <div>
+                    <div class="entry-gallery-title">
+                        {% if entry.is_favorite %}★ {% endif %}
+                        {{ entry.title }}
+                    </div>
+
+                    <div class="entry-gallery-date">
+                        {{ entry.created_at|date:"Y.m.d" }}
+                    </div>
+                </div>
+
+                <div class="entry-gallery-count">
+                    {{ entry.display_images.count }} 枚
+                </div>
+
+            </div>
+
+            {% if entry.description %}
+            <div class="entry-gallery-description">
+                {{ entry.description }}
+            </div>
+            {% endif %}
+
+            <div class="image-grid">
+
+                {% for image in entry.display_images %}
+
+                <div class="image-card">
+
+                    {% if image.file %}
+                    <button
+                        type="button"
+                        class="image-open"
+                        data-image-url="{% url 'private_archive:image_serve' image.pk %}"
+                        data-image-caption="{{ image.caption|default:image.original_filename|default:'名称未設定の画像'|escape }}"
+                        aria-label="画像を拡大表示"
+                    >
+                        <img
+                            src="{% url 'private_archive:image_serve' image.pk %}"
+                            alt="{{ image.caption|default:image.original_filename }}"
+                            loading="lazy"
+                        >
+                    </button>
+                    {% endif %}
+
+                    <div class="image-caption">
+                        {{ image.caption|default:image.original_filename|default:"名称未設定の画像" }}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% if images %}
+        {% with unassigned_images=images %}
+        {% endwith %}
+    {% endif %}
+
+</div>
+
+
 <!-- 記録一覧 -->
 
 <div class="section">
 
     <div class="section-header">
-        <div class="section-label">記録</div>
+        <div class="section-label">RECORDS</div>
         <div class="section-count">{{ entries.count }} 件</div>
     </div>
 
@@ -255,16 +402,18 @@
         <a href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
            class="entry-card">
 
-            <div class="entry-title">
-                {% if entry.is_favorite %}★ {% endif %}
-                {{ entry.title }}
-            </div>
+            <div>
+                <div class="entry-title">
+                    {% if entry.is_favorite %}★ {% endif %}
+                    {{ entry.title }}
+                </div>
 
-            {% if entry.description %}
-            <div class="entry-description">
-                {{ entry.description }}
+                {% if entry.description %}
+                <div class="entry-description">
+                    {{ entry.description|truncatechars:90 }}
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
 
             <div class="entry-date">
                 {{ entry.created_at|date:"Y.m.d" }}
@@ -280,60 +429,6 @@
 
     <div class="empty-state">
         このコレクションには、まだ記録がありません。
-    </div>
-
-    {% endif %}
-
-</div>
-
-
-<!-- 画像一覧 -->
-
-<div class="section">
-
-    <div class="section-header">
-        <div class="section-label">画像</div>
-        <div class="section-count">{{ images.count }} 枚</div>
-    </div>
-
-    {% if images %}
-
-    <div class="image-grid">
-
-        {% for image in images %}
-
-        <div class="image-card">
-
-            {% if image.file %}
-            <button
-                type="button"
-                class="image-open"
-                data-image-url="{% url 'private_archive:image_serve' image.pk %}"
-                data-image-caption="{{ image.caption|default:image.original_filename|default:'名称未設定の画像'|escape }}"
-                aria-label="画像を拡大表示"
-            >
-                <img
-                    src="{% url 'private_archive:image_serve' image.pk %}"
-                    alt="{{ image.caption|default:image.original_filename }}"
-                    loading="lazy"
-                >
-            </button>
-            {% endif %}
-
-            <div class="image-caption">
-                {{ image.caption|default:image.original_filename|default:"名称未設定の画像" }}
-            </div>
-
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-    {% else %}
-
-    <div class="empty-state">
-        このコレクションには、まだ画像がありません。
     </div>
 
     {% endif %}

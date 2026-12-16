@@ -130,20 +130,30 @@ def collection_delete(request, pk):
     )
 
 
+
 @login_required
 def collection_detail(request, pk):
     collection = get_object_or_404(
-        Collection.objects.prefetch_related("entries", "images"),
+        Collection.objects.prefetch_related(
+            "entries__images",
+            "images",
+        ),
         pk=pk,
         is_active=True,
     )
+
+    entries = collection.entries.all()
+
+    # 記事ごとに画像を取得
+    for entry in entries:
+        entry.display_images = entry.images.all()
 
     return render(
         request,
         "private_archive/collection_detail.html",
         {
             "collection": collection,
-            "entries": collection.entries.all(),
+            "entries": entries,
             "images": collection.images.all(),
         },
     )
