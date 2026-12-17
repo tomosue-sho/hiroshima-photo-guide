@@ -58,17 +58,44 @@
     .entry-gallery-header {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
+        align-items: center;
         gap: 15px;
         margin-bottom: 15px;
         padding-bottom: 12px;
         border-bottom: 1px solid #303030;
     }
 
+    .entry-gallery-heading {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
     .entry-gallery-title {
         color: #ddd;
         font-size: 15px;
         font-weight: 400;
+        overflow-wrap: anywhere;
+    }
+
+    .add-image-button {
+        display: inline-block;
+        flex-shrink: 0;
+        padding: 7px 11px;
+        border: 1px solid #6a5b48;
+        border-radius: 4px;
+        color: #c5a982;
+        font-size: 11px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: 0.2s;
+    }
+
+    .add-image-button:hover {
+        background: #29241e;
+        border-color: #c5a982;
+        color: #e0c9a8;
     }
 
     .entry-gallery-date {
@@ -131,14 +158,6 @@
         font-size: 11px;
         line-height: 1.5;
         overflow-wrap: anywhere;
-    }
-
-    /* 未分類画像 */
-
-    .unassigned-section {
-        margin-top: 55px;
-        padding-top: 25px;
-        border-top: 1px solid #303030;
     }
 
     /* 記録一覧 */
@@ -278,6 +297,10 @@
         .entry-card {
             align-items: flex-start;
         }
+
+        .entry-gallery-header {
+            align-items: flex-start;
+        }
     }
 </style>
 
@@ -309,77 +332,95 @@
 
     {% for entry in entries %}
 
-        {% if entry.display_images %}
+    <div class="entry-gallery">
 
-        <div class="entry-gallery">
+        <div class="entry-gallery-header">
 
-            <div class="entry-gallery-header">
+            <div>
+                <div class="entry-gallery-heading">
 
-                <div>
                     <div class="entry-gallery-title">
                         {% if entry.is_favorite %}★ {% endif %}
                         {{ entry.title }}
                     </div>
 
-                    <div class="entry-gallery-date">
-                        {{ entry.created_at|date:"Y.m.d" }}
-                    </div>
-                </div>
-
-                <div class="entry-gallery-count">
-                    {{ entry.display_images.count }} 枚
-                </div>
-
-            </div>
-
-            {% if entry.description %}
-            <div class="entry-gallery-description">
-                {{ entry.description }}
-            </div>
-            {% endif %}
-
-            <div class="image-grid">
-
-                {% for image in entry.display_images %}
-
-                <div class="image-card">
-
-                    {% if image.file %}
-                    <button
-                        type="button"
-                        class="image-open"
-                        data-image-url="{% url 'private_archive:image_serve' image.pk %}"
-                        data-image-caption="{{ image.caption|default:image.original_filename|default:'名称未設定の画像'|escape }}"
-                        aria-label="画像を拡大表示"
+                    <a
+                        href="{% url 'private_archive:image_upload' collection.pk entry.pk %}"
+                        class="add-image-button"
                     >
-                        <img
-                            src="{% url 'private_archive:image_serve' image.pk %}"
-                            alt="{{ image.caption|default:image.original_filename }}"
-                            loading="lazy"
-                        >
-                    </button>
-                    {% endif %}
-
-                    <div class="image-caption">
-                        {{ image.caption|default:image.original_filename|default:"名称未設定の画像" }}
-                    </div>
+                        ＋ 画像を追加
+                    </a>
 
                 </div>
 
-                {% endfor %}
+                <div class="entry-gallery-date">
+                    {{ entry.created_at|date:"Y.m.d" }}
+                </div>
+            </div>
 
+            <div class="entry-gallery-count">
+                {{ entry.display_images.count }} 枚
             </div>
 
         </div>
 
+        {% if entry.description %}
+        <div class="entry-gallery-description">
+            {{ entry.description }}
+        </div>
         {% endif %}
 
-    {% endfor %}
+        {% if entry.display_images %}
 
-    {% if images %}
-        {% with unassigned_images=images %}
-        {% endwith %}
-    {% endif %}
+        <div class="image-grid">
+
+            {% for image in entry.display_images %}
+
+            <div class="image-card">
+
+                {% if image.file %}
+                <button
+                    type="button"
+                    class="image-open"
+                    data-image-url="{% url 'private_archive:image_serve' image.pk %}"
+                    data-image-caption="{{ image.caption|default:image.original_filename|default:'名称未設定の画像'|escape }}"
+                    aria-label="画像を拡大表示"
+                >
+                    <img
+                        src="{% url 'private_archive:image_serve' image.pk %}"
+                        alt="{{ image.caption|default:image.original_filename }}"
+                        loading="lazy"
+                    >
+                </button>
+                {% endif %}
+
+                <div class="image-caption">
+                    {{ image.caption|default:image.original_filename|default:"名称未設定の画像" }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            まだ画像はありません。
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-state">
+        まだ記録がありません。先に記録を作成してください。
+    </div>
+
+    {% endfor %}
 
 </div>
 
@@ -399,8 +440,10 @@
 
         {% for entry in entries %}
 
-        <a href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
-           class="entry-card">
+        <a
+            href="{% url 'private_archive:entry_detail' collection.pk entry.pk %}"
+            class="entry-card"
+        >
 
             <div>
                 <div class="entry-title">
