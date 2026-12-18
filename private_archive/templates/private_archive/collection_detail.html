@@ -387,7 +387,7 @@
                     aria-label="画像を拡大表示"
                 >
                     <img
-    src="{% url 'private_archive:image_thumbnail' image.pk %}"
+    src="{% if image.thumbnail %}{% url 'private_archive:image_thumbnail' image.pk %}{% else %}{% url 'private_archive:image_serve' image.pk %}{% endif %}"
     alt="{{ image.caption|default:image.original_filename }}"
     loading="lazy"
 >
