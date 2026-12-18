@@ -1,7 +1,9 @@
 
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404, redirect
+from django.core.exceptions import ValidationError
 
+from ..image_processing import prepare_image_files
 from ..models import Collection, Entry, ImageAsset
 from ..forms import EntryForm, ImageUploadForm
 
@@ -219,6 +221,7 @@ def entry_delete(request, collection_pk, pk):
     )
 
 
+
 @login_required
 def image_upload(request, collection_pk, pk):
     collection = get_object_or_404(
@@ -240,20 +243,68 @@ def image_upload(request, collection_pk, pk):
         )
 
         if form.is_valid():
-            for uploaded_file in form.cleaned_data["images"]:
-                ImageAsset.objects.create(
-                    entry=entry,
-                    collection=collection,
-                    file=uploaded_file,
-                    original_filename=uploaded_file.name,
-                    mime_type=uploaded_file.content_type or "",
-                    file_size=uploaded_file.size,
+            created_images = []
+
+            try:
+                for uploaded_file in form.cleaned_data["images"]:
+
+                    prepared = prepare_image_files(uploaded_file)
+
+                    image = ImageAsset(
+                        entry=entry,
+                        collection=collection,
+                        original_filename=uploaded_file.name,
+                        mime_type=prepared["mime_type"],
+                        file_size=prepared["file"].size,
+                    )
+
+                    try:
+                        image.file.save(
+                            prepared["file_name"],
+                            prepared["file"],
+                            save=False,
+                        )
+
+                        image.thumbnail.save(
+                            prepared["thumbnail_name"],
+                            prepared["thumbnail"],
+                            save=False,
+                        )
+
+                        image.save()
+
+                        created_images.append(image)
+
+                    except Exception:
+                        if image.file:
+                            image.file.delete(save=False)
+
+                        if image.thumbnail:
+                            image.thumbnail.delete(save=False)
+
+                        raise
+
+                return redirect(
+                    "private_archive:collection_detail",
+                    pk=collection.pk,
                 )
 
-            return redirect(
-                "private_archive:collection_detail",
-                pk=collection.pk,
-            )
+            except Exception:
+                # 今回のアップロードで作成した画像を可能な範囲で削除
+                for image in created_images:
+                    if image.file:
+                        image.file.delete(save=False)
+
+                    if image.thumbnail:
+                        image.thumbnail.delete(save=False)
+
+                    image.delete()
+
+                form.add_error(
+                    None,
+                    "画像の変換または保存に失敗しました。"
+                    "画像形式やファイルサイズを確認して、もう一度お試しください。",
+                )
 
     else:
         form = ImageUploadForm()

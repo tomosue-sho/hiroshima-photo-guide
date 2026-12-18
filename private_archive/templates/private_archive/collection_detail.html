@@ -387,10 +387,10 @@
                     aria-label="画像を拡大表示"
                 >
                     <img
-                        src="{% url 'private_archive:image_serve' image.pk %}"
-                        alt="{{ image.caption|default:image.original_filename }}"
-                        loading="lazy"
-                    >
+    src="{% url 'private_archive:image_thumbnail' image.pk %}"
+    alt="{{ image.caption|default:image.original_filename }}"
+    loading="lazy"
+>
                 </button>
                 {% endif %}
 

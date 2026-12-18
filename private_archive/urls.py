@@ -1,5 +1,6 @@
 from django.urls import path
 from .views.auth import ArchiveLoginView, archive_logout
+from .views.images import image_serve, image_thumbnail
 from .views.dashboard import dashboard
 from .views.collections import (
     collection_list,
@@ -97,10 +98,15 @@ urlpatterns = [
         image_delete,
         name="image_delete",
     ),
-        # Private Images
+           # Private Images
     path(
         "images/<int:image_pk>/",
         image_serve,
         name="image_serve",
+    ),
+    path(
+        "images/<int:image_pk>/thumbnail/",
+        image_thumbnail,
+        name="image_thumbnail",
     ),
 ]
