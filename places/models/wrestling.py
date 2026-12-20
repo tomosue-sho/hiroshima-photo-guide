@@ -1,10 +1,7 @@
 
 from django.db import models
 from django.utils import timezone
-from ..image_utils import (
-    create_webp_variant,
-    build_variant_filename,
-)
+from ..image_utils import save_webp_variant
 
 
 class WrestlingNews(models.Model):
@@ -76,19 +73,13 @@ class WrestlingNewsImage(models.Model):
 
         if image_changed or not self.image_webp:
             try:
-                webp = create_webp_variant(
+                save_webp_variant(
                     self.image,
+                    self.image_webp,
+                    self.image.name,
+                    "medium",
                     max_width=1200,
                     quality=78,
-                )
-
-                self.image_webp.save(
-                    build_variant_filename(
-                        self.image.name,
-                        "medium",
-                    ),
-                    webp,
-                    save=False,
                 )
 
                 super().save(update_fields=["image_webp"])

@@ -1,10 +1,7 @@
 
 from django.db import models
 from django.utils import timezone
-from ..image_utils import (
-    create_webp_variant,
-    build_variant_filename,
-)
+from ..image_utils import save_webp_variant
 
 
 class KaguraPerformance(models.Model):
@@ -122,20 +119,13 @@ class KaguraPerformance(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -145,7 +135,6 @@ class KaguraPerformance(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "KAGURA PERFORMANCE IMAGE SKIPPED:",
                 e,
@@ -228,20 +217,13 @@ class KaguraPerformancePhoto(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -251,7 +233,6 @@ class KaguraPerformancePhoto(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "KAGURA PERFORMANCE PHOTO SKIPPED:",
                 e,
@@ -482,20 +463,13 @@ class KaguraJournal(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -505,7 +479,6 @@ class KaguraJournal(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "KAGURA JOURNAL IMAGE SKIPPED:",
                 e,
@@ -580,20 +553,13 @@ class KaguraJournalPhoto(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -603,7 +569,6 @@ class KaguraJournalPhoto(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "KAGURA JOURNAL PHOTO IMAGE SKIPPED:",
                 e,

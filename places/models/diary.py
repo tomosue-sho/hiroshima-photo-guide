@@ -1,10 +1,7 @@
 
 from django.db import models
 from django.utils import timezone
-from ..image_utils import (
-    create_webp_variant,
-    build_variant_filename,
-)
+from ..image_utils import save_webp_variant
 
 
 class DiaryPost(models.Model):
@@ -81,20 +78,13 @@ class DiaryPost(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -104,7 +94,6 @@ class DiaryPost(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "DIARY IMAGE VARIANT SKIPPED:",
                 e
@@ -170,20 +159,13 @@ class DiaryPhoto(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -193,7 +175,6 @@ class DiaryPhoto(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "DIARY PHOTO IMAGE VARIANT SKIPPED:",
                 e,

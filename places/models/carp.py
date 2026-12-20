@@ -2,7 +2,7 @@
 from django.db import models
 from django.utils import timezone
 from ..image_utils import (
-    create_webp_variant,
+    save_webp_variant,
     build_variant_filename,
 )
 
@@ -70,20 +70,18 @@ class CarpNews(models.Model):
         if image_changed or not self.image_webp:
 
             try:
-
-                webp = create_webp_variant(
-                    self.image,
-                    max_width=1600,
-                    quality=82
+                filename = build_variant_filename(
+                    self.image.name,
+                    "news"
                 )
 
-                self.image_webp.save(
-                    build_variant_filename(
-                        self.image.name,
-                        "news"
-                    ),
-                    webp,
-                    save=False
+                save_webp_variant(
+                    self.image,
+                    self.image_webp,
+                    self.image.name,
+                    "news",
+                    max_width=1600,
+                    quality=82,
                 )
 
                 super().save(
@@ -93,7 +91,6 @@ class CarpNews(models.Model):
                 )
 
             except Exception as e:
-
                 print(
                     "CARP NEWS IMAGE SKIPPED:",
                     e
@@ -150,20 +147,13 @@ class CarpPageSettings(models.Model):
         if image_changed or not self.hero_image_webp:
 
             try:
-
-                webp = create_webp_variant(
+                save_webp_variant(
                     self.hero_image,
+                    self.hero_image_webp,
+                    self.hero_image.name,
+                    "hero",
                     max_width=1600,
-                    quality=82
-                )
-
-                self.hero_image_webp.save(
-                    build_variant_filename(
-                        self.hero_image.name,
-                        "hero"
-                    ),
-                    webp,
-                    save=False
+                    quality=82,
                 )
 
                 super().save(
@@ -173,7 +163,6 @@ class CarpPageSettings(models.Model):
                 )
 
             except Exception as e:
-
                 print(
                     "CARP HERO IMAGE SKIPPED:",
                     e

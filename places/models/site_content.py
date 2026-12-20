@@ -1,10 +1,7 @@
 
 from django.db import models
 
-from ..image_utils import (
-    create_webp_variant,
-    build_variant_filename,
-)
+from ..image_utils import create_and_save_image_variants
 
 
 class About(models.Model):
@@ -44,21 +41,7 @@ class About(models.Model):
             return
 
         try:
-            large = create_webp_variant(self.image, max_width=1800, quality=82)
-            medium = create_webp_variant(self.image, max_width=1200, quality=78)
-            thumb = create_webp_variant(self.image, max_width=600, quality=75)
-
-            self.image_large.save(
-                build_variant_filename(self.image.name, "large"), large, save=False
-            )
-            self.image_medium.save(
-                build_variant_filename(self.image.name, "medium"), medium, save=False
-            )
-            self.image_thumb.save(
-                build_variant_filename(self.image.name, "thumb"), thumb, save=False
-            )
-
-            super().save(update_fields=["image_large", "image_medium", "image_thumb"])
+            create_and_save_image_variants(self)
 
         except Exception as e:
             print("ABOUT IMAGE VARIANT SKIPPED:", e)
@@ -108,21 +91,7 @@ class AboutImage(models.Model):
             return
 
         try:
-            large = create_webp_variant(self.image, max_width=1800, quality=82)
-            medium = create_webp_variant(self.image, max_width=1200, quality=78)
-            thumb = create_webp_variant(self.image, max_width=600, quality=75)
-
-            self.image_large.save(
-                build_variant_filename(self.image.name, "large"), large, save=False
-            )
-            self.image_medium.save(
-                build_variant_filename(self.image.name, "medium"), medium, save=False
-            )
-            self.image_thumb.save(
-                build_variant_filename(self.image.name, "thumb"), thumb, save=False
-            )
-
-            super().save(update_fields=["image_large", "image_medium", "image_thumb"])
+            create_and_save_image_variants(self)
 
         except Exception as e:
             print("ABOUTIMAGE VARIANT SKIPPED:", e)
@@ -173,21 +142,7 @@ class Gear(models.Model):
             return
 
         try:
-            large = create_webp_variant(self.image, max_width=1800, quality=82)
-            medium = create_webp_variant(self.image, max_width=1200, quality=78)
-            thumb = create_webp_variant(self.image, max_width=600, quality=75)
-
-            self.image_large.save(
-                build_variant_filename(self.image.name, "large"), large, save=False
-            )
-            self.image_medium.save(
-                build_variant_filename(self.image.name, "medium"), medium, save=False
-            )
-            self.image_thumb.save(
-                build_variant_filename(self.image.name, "thumb"), thumb, save=False
-            )
-
-            super().save(update_fields=["image_large", "image_medium", "image_thumb"])
+            create_and_save_image_variants(self)
 
         except Exception as e:
             print("GEAR VARIANT SKIPPED:", e)
@@ -258,21 +213,7 @@ class Collaborator(models.Model):
             return
 
         try:
-            large = create_webp_variant(self.image, max_width=1800, quality=82)
-            medium = create_webp_variant(self.image, max_width=1200, quality=78)
-            thumb = create_webp_variant(self.image, max_width=600, quality=75)
-
-            self.image_large.save(
-                build_variant_filename(self.image.name, "large"), large, save=False
-            )
-            self.image_medium.save(
-                build_variant_filename(self.image.name, "medium"), medium, save=False
-            )
-            self.image_thumb.save(
-                build_variant_filename(self.image.name, "thumb"), thumb, save=False
-            )
-
-            super().save(update_fields=["image_large", "image_medium", "image_thumb"])
+            create_and_save_image_variants(self)
 
         except Exception as e:
             print("COLLABORATOR VARIANT SKIPPED:", e)

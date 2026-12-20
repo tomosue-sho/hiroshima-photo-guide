@@ -1,10 +1,8 @@
+
 from django.core.management.base import BaseCommand
 
 from places.models import Area, Location
-from places.image_utils import (
-    create_webp_variants,
-    build_variant_filename,
-)
+from places.image_utils import create_and_save_image_variants
 
 
 class Command(BaseCommand):
@@ -14,154 +12,74 @@ class Command(BaseCommand):
         self.generate_for_areas()
         self.generate_for_locations()
 
-    def generate_for_areas(self):
-        self.stdout.write("Area画像の変換を開始します")
+    def generate_variants(self, queryset, model_name):
+        success_count = 0
+        skipped_count = 0
+        failed_count = 0
 
-        areas = Area.objects.exclude(image="")
+        for instance in queryset.iterator(chunk_size=50):
 
-        for area in areas:
-
-            if not area.image:
+            if not instance.image:
                 continue
 
             if (
-                area.image_large
-                and area.image_medium
-                and area.image_thumb
+                instance.image_large
+                and instance.image_medium
+                and instance.image_thumb
             ):
                 self.stdout.write(
-                    f"Area skip: {area.id} {area.name}"
+                    f"{model_name} skip: "
+                    f"{instance.id} {instance.name}"
                 )
+                skipped_count += 1
                 continue
 
             try:
-                variants = create_webp_variants(
-                    area.image
-                )
-
-                area.image_large.save(
-                    build_variant_filename(
-                        area.image.name,
-                        "large",
-                    ),
-                    variants["large"],
-                    save=False,
-                )
-
-                area.image_medium.save(
-                    build_variant_filename(
-                        area.image.name,
-                        "medium",
-                    ),
-                    variants["medium"],
-                    save=False,
-                )
-
-                area.image_thumb.save(
-                    build_variant_filename(
-                        area.image.name,
-                        "thumb",
-                    ),
-                    variants["thumb"],
-                    save=False,
-                )
-
-                area.save(
-                    update_fields=[
-                        "image_large",
-                        "image_medium",
-                        "image_thumb",
-                    ]
-                )
+                create_and_save_image_variants(instance)
 
                 self.stdout.write(
                     self.style.SUCCESS(
-                        f"Area done: {area.id} {area.name}"
+                        f"{model_name} done: "
+                        f"{instance.id} {instance.name}"
                     )
                 )
+
+                success_count += 1
 
             except Exception as e:
-
                 self.stdout.write(
                     self.style.ERROR(
-                        f"Area failed: "
-                        f"{area.id} {area.name} / {e}"
+                        f"{model_name} failed: "
+                        f"{instance.id} {instance.name} / {e}"
                     )
                 )
+
+                failed_count += 1
+
+        self.stdout.write("")
+        self.stdout.write(
+            f"{model_name} finished. "
+            f"Success: {success_count}, "
+            f"Skipped: {skipped_count}, "
+            f"Failed: {failed_count}"
+        )
+
+    def generate_for_areas(self):
+        self.stdout.write("Area画像の変換を開始します")
+
+        areas = Area.objects.exclude(image="").order_by("id")
+
+        self.generate_variants(
+            areas,
+            "Area",
+        )
 
     def generate_for_locations(self):
         self.stdout.write("Location画像の変換を開始します")
 
-        locations = Location.objects.exclude(image="")
+        locations = Location.objects.exclude(image="").order_by("id")
 
-        for location in locations:
-
-            if not location.image:
-                continue
-
-            if (
-                location.image_large
-                and location.image_medium
-                and location.image_thumb
-            ):
-                self.stdout.write(
-                    f"Location skip: "
-                    f"{location.id} {location.name}"
-                )
-                continue
-
-            try:
-                variants = create_webp_variants(
-                    location.image
-                )
-
-                location.image_large.save(
-                    build_variant_filename(
-                        location.image.name,
-                        "large",
-                    ),
-                    variants["large"],
-                    save=False,
-                )
-
-                location.image_medium.save(
-                    build_variant_filename(
-                        location.image.name,
-                        "medium",
-                    ),
-                    variants["medium"],
-                    save=False,
-                )
-
-                location.image_thumb.save(
-                    build_variant_filename(
-                        location.image.name,
-                        "thumb",
-                    ),
-                    variants["thumb"],
-                    save=False,
-                )
-
-                location.save(
-                    update_fields=[
-                        "image_large",
-                        "image_medium",
-                        "image_thumb",
-                    ]
-                )
-
-                self.stdout.write(
-                    self.style.SUCCESS(
-                        f"Location done: "
-                        f"{location.id} {location.name}"
-                    )
-                )
-
-            except Exception as e:
-
-                self.stdout.write(
-                    self.style.ERROR(
-                        f"Location failed: "
-                        f"{location.id} {location.name} / {e}"
-                    )
-                )
+        self.generate_variants(
+            locations,
+            "Location",
+        )

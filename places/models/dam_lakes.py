@@ -1,9 +1,6 @@
 
 from django.db import models
-from ..image_utils import (
-    create_webp_variant,
-    build_variant_filename,
-)
+from ..image_utils import save_webp_variant
 
 
 class DamLake(models.Model):
@@ -151,20 +148,13 @@ class DamLake(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             super().save(
@@ -174,7 +164,6 @@ class DamLake(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "DAM LAKE IMAGE VARIANT SKIPPED:",
                 e,
@@ -249,7 +238,6 @@ class DamLakePhoto(models.Model):
 
         image_changed = old_image_name != self.image.name
 
-        # Mediumだけを生成する
         should_generate = (
             image_changed
             or not self.image_medium
@@ -259,20 +247,13 @@ class DamLakePhoto(models.Model):
             return
 
         try:
-
-            medium = create_webp_variant(
+            save_webp_variant(
                 self.image,
+                self.image_medium,
+                self.image.name,
+                "medium",
                 max_width=1200,
                 quality=78,
-            )
-
-            self.image_medium.save(
-                build_variant_filename(
-                    self.image.name,
-                    "medium",
-                ),
-                medium,
-                save=False,
             )
 
             # MediumだけDBに保存
@@ -283,7 +264,6 @@ class DamLakePhoto(models.Model):
             )
 
         except Exception as e:
-
             print(
                 "DAM LAKE PHOTO IMAGE VARIANT SKIPPED:",
                 e,
