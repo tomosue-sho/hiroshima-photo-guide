@@ -12,7 +12,7 @@ class WrestlingNews(models.Model):
 
     published_at = models.DateTimeField(default=timezone.now)
     source_url = models.URLField(blank=True)
-    is_published = models.BooleanField(default=False)
+    is_published = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["-published_at"]
