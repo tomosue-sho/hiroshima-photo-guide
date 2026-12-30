@@ -1,4 +1,4 @@
-```html
+
 {% extends "places/base.html" %}
 
 {% block title %}Gravure Room | Hiroshima Through Film{% endblock %}
@@ -85,6 +85,59 @@
         padding: 24px;
     }
 
+    /* ページネーション */
+
+    .wrestling-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 40px;
+        padding-top: 25px;
+        border-top: 1px solid #333;
+    }
+
+    .wrestling-pagination a,
+    .wrestling-pagination span {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 38px;
+        min-height: 38px;
+        padding: 7px 12px;
+        border: 1px solid #444;
+        border-radius: 3px;
+        color: #ccc;
+        font-size: 0.8rem;
+        text-decoration: none;
+    }
+
+    .wrestling-pagination a:hover {
+        color: #fff;
+        border-color: #9b4652;
+        background: #242020;
+    }
+
+    .wrestling-pagination .current-page {
+        color: #fff;
+        background: #713942;
+        border-color: #9b4652;
+    }
+
+    .wrestling-pagination .disabled {
+        color: #555;
+        border-color: #292929;
+    }
+
+    .wrestling-pagination-info {
+        width: 100%;
+        margin-top: 8px;
+        color: #777;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
     @media (max-width: 576px) {
         .wrestling-page {
             padding: 18px;
@@ -96,6 +149,17 @@
 
         .wrestling-card img {
             height: 210px;
+        }
+
+        .wrestling-pagination {
+            gap: 5px;
+        }
+
+        .wrestling-pagination a,
+        .wrestling-pagination span {
+            min-width: 34px;
+            min-height: 34px;
+            padding: 6px 9px;
         }
     }
 </style>
@@ -185,6 +249,55 @@
 
         </div>
 
+        <!-- ページネーション -->
+
+        {% if page_obj.has_other_pages %}
+
+        <nav class="wrestling-pagination" aria-label="ページネーション">
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">
+                    前へ
+                </a>
+            {% else %}
+                <span class="disabled">前へ</span>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+
+                {% if page_obj.number == num %}
+
+                    <span class="current-page" aria-current="page">
+                        {{ num }}
+                    </span>
+
+                {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+
+                    <a href="?page={{ num }}">
+                        {{ num }}
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">
+                    次へ
+                </a>
+            {% else %}
+                <span class="disabled">次へ</span>
+            {% endif %}
+
+            <div class="wrestling-pagination-info">
+                {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} ページ
+                （全 {{ page_obj.paginator.count }} 記事）
+            </div>
+
+        </nav>
+
+        {% endif %}
+
     {% else %}
 
         <div class="wrestling-empty">
@@ -195,4 +308,3 @@
 
 </div>
 {% endblock %}
-```

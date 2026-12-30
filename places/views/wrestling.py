@@ -1,6 +1,7 @@
 
 import re
 
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404
 
 from ..models import WrestlingNews
@@ -14,10 +15,16 @@ def wrestling_news_list(request):
         .order_by("-published_at")
     )
 
+    paginator = Paginator(news_list, 12)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "places/wrestling_news_list.html",
-        {"news_list": news_list},
+        {
+            "news_list": page_obj,
+            "page_obj": page_obj,
+        },
     )
 
 
