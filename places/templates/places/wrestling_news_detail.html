@@ -1,7 +1,7 @@
-
+```html
 {% extends "places/base.html" %}
 
-{% block title %}{{ news.title }} | Ringside{% endblock %}
+{% block title %}{{ news.title }} | Gravure Room{% endblock %}
 
 {% block content %}
 <style>
@@ -17,6 +17,7 @@
         color: #d18b92;
         text-decoration: none;
         font-size: 0.9rem;
+        transition: color 0.2s;
     }
 
     .wrestling-back:hover {
@@ -26,10 +27,11 @@
     .wrestling-article-date {
         color: #b6a0a2;
         font-size: 0.85rem;
+        letter-spacing: 0.08em;
     }
 
     .wrestling-article-title {
-        line-height: 1.4;
+        line-height: 1.5;
         overflow-wrap: anywhere;
     }
 
@@ -37,22 +39,24 @@
         color: #ccc;
         font-size: 1.1rem;
         line-height: 1.9;
+        margin-top: 24px;
     }
 
     .wrestling-article-body {
         color: #ddd;
         line-height: 2;
         overflow-wrap: anywhere;
+        font-size: 1rem;
     }
 
     .wrestling-inline-image {
-        margin: 28px 0;
+        margin: 32px 0;
     }
 
     .wrestling-inline-image img {
         display: block;
         width: 100%;
-        max-width: 900px;
+        max-width: 1000px;
         height: auto;
         margin: 0 auto;
         border-radius: 4px;
@@ -61,29 +65,55 @@
     .wrestling-caption {
         color: #aaa;
         font-size: 0.85rem;
-        margin-top: 8px;
+        margin-top: 10px;
         text-align: center;
     }
 
     .wrestling-gallery {
         border-top: 1px solid #633039;
-        margin-top: 40px;
-        padding-top: 28px;
+        margin-top: 48px;
+        padding-top: 30px;
+    }
+
+    .wrestling-gallery-heading {
+        color: #eee;
+        font-family: Georgia, serif;
+        letter-spacing: 0.1em;
+        font-size: 1.15rem;
     }
 
     .wrestling-gallery img {
+        display: block;
         width: 100%;
-        height: 220px;
+        height: 260px;
         object-fit: cover;
         border-radius: 4px;
+        transition: opacity 0.2s;
     }
 
     .wrestling-gallery a {
         display: block;
+        overflow: hidden;
+        border-radius: 4px;
+    }
+
+    .wrestling-gallery a:hover img {
+        opacity: 0.8;
     }
 
     .wrestling-source {
         color: #d18b92;
+        text-decoration: none;
+    }
+
+    .wrestling-source:hover {
+        color: #fff;
+    }
+
+    .wrestling-divider {
+        border-color: #633039;
+        opacity: 0.8;
+        margin: 32px 0;
     }
 
     @media (max-width: 576px) {
@@ -92,56 +122,73 @@
         }
 
         .wrestling-gallery img {
-            height: 180px;
+            height: 190px;
+        }
+
+        .wrestling-article-summary {
+            font-size: 1rem;
         }
     }
 </style>
 
 <article class="wrestling-article">
+
     <a href="{% url 'wrestling_news_list' %}"
        class="wrestling-back">
-        ← Back to Ringside
+        ← Back to Gravure Room
     </a>
 
     <p class="wrestling-article-date mt-4 mb-2">
-        RINGSIDE / {{ news.published_at|date:"Y.m.d" }}
+        GRAVURE / {{ news.published_at|date:"Y.m.d" }}
     </p>
 
     <h1 class="display-5 wrestling-article-title mb-4">
         {{ news.title }}
     </h1>
 
-{% with main_image=images|first %}
-    {% if main_image and main_image.image_key == "photo1" %}
-        <figure class="wrestling-inline-image mb-4">
-            {% if main_image.image_webp %}
-                <a href="{{ main_image.image_webp.url }}"
-                   data-lightbox="wrestling-{{ news.slug }}"
-                   data-title="{{ main_image.caption }}">
-                    <img src="{{ main_image.image_webp.url }}"
-                         alt="{{ main_image.caption|default:news.title }}"
-                         loading="eager"
-                         decoding="async">
-                </a>
-            {% elif main_image.image %}
-                <a href="{{ main_image.image.url }}"
-                   data-lightbox="wrestling-{{ news.slug }}"
-                   data-title="{{ main_image.caption }}">
-                    <img src="{{ main_image.image.url }}"
-                         alt="{{ main_image.caption|default:news.title }}"
-                         loading="eager"
-                         decoding="async">
-                </a>
-            {% endif %}
+    {% with main_image=images|first %}
+        {% if main_image and main_image.image_key == "photo1" %}
 
-            {% if main_image.caption %}
-                <figcaption class="wrestling-caption">
-                    {{ main_image.caption }}
-                </figcaption>
-            {% endif %}
-        </figure>
-    {% endif %}
-{% endwith %}
+            <figure class="wrestling-inline-image mb-4">
+
+                {% if main_image.image_webp %}
+
+                    <a href="{{ main_image.image_webp.url }}"
+                       data-lightbox="wrestling-{{ news.slug }}"
+                       data-title="{{ main_image.caption }}">
+
+                        <img src="{{ main_image.image_webp.url }}"
+                             alt="{{ main_image.caption|default:news.title }}"
+                             loading="eager"
+                             decoding="async">
+
+                    </a>
+
+                {% elif main_image.image %}
+
+                    <a href="{{ main_image.image.url }}"
+                       data-lightbox="wrestling-{{ news.slug }}"
+                       data-title="{{ main_image.caption }}">
+
+                        <img src="{{ main_image.image.url }}"
+                             alt="{{ main_image.caption|default:news.title }}"
+                             loading="eager"
+                             decoding="async">
+
+                    </a>
+
+                {% endif %}
+
+                {% if main_image.caption %}
+                    <figcaption class="wrestling-caption">
+                        {{ main_image.caption }}
+                    </figcaption>
+                {% endif %}
+
+            </figure>
+
+        {% endif %}
+    {% endwith %}
 
     {% if news.summary %}
         <p class="wrestling-article-summary">
@@ -149,30 +196,42 @@
         </p>
     {% endif %}
 
-    <hr style="border-color: #633039;">
+    <hr class="wrestling-divider">
 
     <div class="wrestling-article-body">
+
         {% for segment in body_segments %}
+
             {% if segment.image %}
+
                 <figure class="wrestling-inline-image">
+
                     {% if segment.image.image_webp %}
+
                         <a href="{{ segment.image.image_webp.url }}"
                            data-lightbox="wrestling-{{ news.slug }}"
                            data-title="{{ segment.image.caption }}">
+
                             <img src="{{ segment.image.image_webp.url }}"
                                  alt="{{ segment.image.caption|default:news.title }}"
                                  loading="lazy"
                                  decoding="async">
+
                         </a>
+
                     {% elif segment.image.image %}
+
                         <a href="{{ segment.image.image.url }}"
                            data-lightbox="wrestling-{{ news.slug }}"
                            data-title="{{ segment.image.caption }}">
+
                             <img src="{{ segment.image.image.url }}"
                                  alt="{{ segment.image.caption|default:news.title }}"
                                  loading="lazy"
                                  decoding="async">
+
                         </a>
+
                     {% endif %}
 
                     {% if segment.image.caption %}
@@ -180,53 +239,82 @@
                             {{ segment.image.caption }}
                         </figcaption>
                     {% endif %}
+
                 </figure>
+
             {% else %}
+
                 {{ segment.text|linebreaks }}
+
             {% endif %}
+
         {% endfor %}
+
     </div>
 
     {% if images %}
+
         <section class="wrestling-gallery">
-            <h2 class="h4 mb-4">PHOTO GALLERY</h2>
+
+            <h2 class="wrestling-gallery-heading mb-4">
+                PHOTO GALLERY
+            </h2>
 
             <div class="row g-3">
+
                 {% for image in images %}
+
                     <div class="col-6 col-md-4">
+
                         {% if image.image_webp %}
+
                             <a href="{{ image.image_webp.url }}"
                                data-lightbox="wrestling-gallery-{{ news.slug }}"
                                data-title="{{ image.caption }}">
+
                                 <img src="{{ image.image_webp.url }}"
                                      alt="{{ image.caption|default:news.title }}"
                                      loading="lazy"
                                      decoding="async">
+
                             </a>
+
                         {% elif image.image %}
+
                             <a href="{{ image.image.url }}"
                                data-lightbox="wrestling-gallery-{{ news.slug }}"
                                data-title="{{ image.caption }}">
+
                                 <img src="{{ image.image.url }}"
                                      alt="{{ image.caption|default:news.title }}"
                                      loading="lazy"
                                      decoding="async">
+
                             </a>
+
                         {% endif %}
 
                         {% if image.caption %}
+
                             <p class="wrestling-caption">
                                 {{ image.caption }}
                             </p>
+
                         {% endif %}
+
                     </div>
+
                 {% endfor %}
+
             </div>
+
         </section>
+
     {% endif %}
 
     {% if news.source_url %}
-        <hr style="border-color: #633039;">
+
+        <hr class="wrestling-divider">
 
         <p class="mt-4">
             <a href="{{ news.source_url }}"
@@ -236,6 +324,9 @@
                 Original Source →
             </a>
         </p>
+
     {% endif %}
+
 </article>
 {% endblock %}
+```

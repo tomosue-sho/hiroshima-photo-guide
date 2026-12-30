@@ -1,7 +1,7 @@
-
+```html
 {% extends "places/base.html" %}
 
-{% block title %}Ringside | Hiroshima Through Film{% endblock %}
+{% block title %}Gravure Room | Hiroshima Through Film{% endblock %}
 
 {% block content %}
 <style>
@@ -22,15 +22,21 @@
 
     .wrestling-heading {
         font-family: Georgia, serif;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.08em;
         border-bottom: 1px solid #633039;
         padding-bottom: 16px;
+    }
+
+    .wrestling-subtitle {
+        color: #aaa;
+        letter-spacing: 0.08em;
+        font-size: 0.85rem;
     }
 
     .wrestling-card {
         display: block;
         height: 100%;
-        padding: 22px;
+        padding: 18px;
         color: #eee;
         background: #1b1b1b;
         border: 1px solid #333;
@@ -44,13 +50,33 @@
         border-color: #9b4652;
     }
 
+    .wrestling-card img {
+        display: block;
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 3px;
+        transition: opacity 0.2s;
+    }
+
+    .wrestling-card:hover img {
+        opacity: 0.88;
+    }
+
     .wrestling-date {
         color: #b6a0a2;
         font-size: 0.8rem;
+        letter-spacing: 0.05em;
     }
 
     .wrestling-summary {
         color: #c7c7c7;
+        line-height: 1.8;
+    }
+
+    .wrestling-card-title {
+        line-height: 1.5;
+        overflow-wrap: anywhere;
     }
 
     .wrestling-empty {
@@ -63,77 +89,110 @@
         .wrestling-page {
             padding: 18px;
         }
+
+        .wrestling-card {
+            padding: 14px;
+        }
+
+        .wrestling-card img {
+            height: 210px;
+        }
     }
 </style>
 
 <div class="wrestling-page">
-    <p class="wrestling-kicker mb-2">Beyond the Ropes</p>
 
-    <h1 class="display-5 wrestling-heading">
-        RINGSIDE
-    </h1>
-
-    <p class="text-secondary mt-3 mb-5">
-        Women's Professional Wrestling
+    <p class="wrestling-kicker mb-2">
+        Beyond the Ordinary
     </p>
 
-    
-{% if news_list %}
-    <div class="row g-3">
-        {% for news in news_list %}
-            <div class="col-12">
-                <a href="{% url 'wrestling_news_detail' news.slug %}"
-                   class="wrestling-card">
+    <h1 class="display-5 wrestling-heading">
+        GRAVURE ROOM
+    </h1>
 
-                    <div class="row g-0 align-items-center">
-                        {% with cover=news.images.all|first %}
-                            {% if cover %}
-                                <div class="col-12 col-md-4 mb-3 mb-md-0">
-                                    {% if cover.image_webp %}
-                                        <img src="{{ cover.image_webp.url }}"
-                                             alt="{{ news.title }}"
-                                             class="img-fluid"
-                                             style="width:100%; height:200px; object-fit:cover;"
-                                             loading="lazy"
-                                             decoding="async">
-                                    {% elif cover.image %}
-                                        <img src="{{ cover.image.url }}"
-                                             alt="{{ news.title }}"
-                                             class="img-fluid"
-                                             style="width:100%; height:200px; object-fit:cover;"
-                                             loading="lazy"
-                                             decoding="async">
-                                    {% endif %}
-                                </div>
-                            {% endif %}
-                        {% endwith %}
+    <p class="wrestling-subtitle mt-3 mb-5">
+        Gravure News &amp; Photo Collection
+    </p>
 
-                        <div class="{% if news.images.all %}col-12 col-md-8{% else %}col-12{% endif %} p-md-3">
-                            <p class="wrestling-date mb-2">
-                                {{ news.published_at|date:"Y.m.d" }}
-                            </p>
+    {% if news_list %}
 
-                            <h2 class="h4 mb-3">
-                                {{ news.title }}
-                            </h2>
+        <div class="row g-3">
 
-                            {% if news.summary %}
-                                <p class="wrestling-summary mb-0">
-                                    {{ news.summary|truncatewords:45 }}
+            {% for news in news_list %}
+
+                <div class="col-12">
+
+                    <a href="{% url 'wrestling_news_detail' news.slug %}"
+                       class="wrestling-card">
+
+                        <div class="row g-0 align-items-center">
+
+                            {% with cover=news.images.all|first %}
+
+                                {% if cover %}
+
+                                    <div class="col-12 col-md-4 mb-3 mb-md-0">
+
+                                        {% if cover.image_webp %}
+
+                                            <img src="{{ cover.image_webp.url }}"
+                                                 alt="{{ news.title }}"
+                                                 loading="lazy"
+                                                 decoding="async">
+
+                                        {% elif cover.image %}
+
+                                            <img src="{{ cover.image.url }}"
+                                                 alt="{{ news.title }}"
+                                                 loading="lazy"
+                                                 decoding="async">
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endwith %}
+
+                            <div class="{% if news.images.all %}col-12 col-md-8{% else %}col-12{% endif %} p-md-3">
+
+                                <p class="wrestling-date mb-2">
+                                    GRAVURE / {{ news.published_at|date:"Y.m.d" }}
                                 </p>
-                            {% endif %}
-                        </div>
-                    </div>
 
-                </a>
-            </div>
-        {% endfor %}
-    </div>
-{% else %}
-    <div class="wrestling-empty">
-        No stories yet. Check back soon.
-    </div>
-{% endif %}
+                                <h2 class="h4 wrestling-card-title mb-3">
+                                    {{ news.title }}
+                                </h2>
+
+                                {% if news.summary %}
+
+                                    <p class="wrestling-summary mb-0">
+                                        {{ news.summary|truncatewords:45 }}
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="wrestling-empty">
+            No stories yet. Check back soon.
+        </div>
+
+    {% endif %}
 
 </div>
 {% endblock %}
+```
